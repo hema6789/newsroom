@@ -40,10 +40,11 @@ try {
     await page.getByLabel('Email').fill(process.env[`TEST_${role}_EMAIL`]);
     await page.getByLabel('Password').fill(process.env[`TEST_${role}_PASSWORD`]);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await page.getByRole('heading', { name: 'Editorial dashboard' }).waitFor();
+    await page.getByRole('heading', { name: 'Welcome back' }).waitFor();
   }
 
   await signIn('REPORTER');
+  await page.getByRole('button', { name: 'Create News', exact: true }).click();
   const english = page.getByRole('group', { name: 'English', exact: true });
   await english.getByLabel('Headline').fill(title);
   await english.getByLabel('Summary').fill('Fictional story for browser workflow verification.');
@@ -59,14 +60,15 @@ try {
   await page.getByRole('button', { name: 'Save changes' }).click();
   await page.getByText('Draft edited', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Submit for review' }).click();
-  await page.getByRole('button', { name: new RegExp(`${title}.*review`, 'i') }).waitFor();
+  await page.getByRole('row', { name: new RegExp(`${title}.*Under review`) }).waitFor();
   await page.getByRole('button', { name: 'Sign out' }).click();
 
   await signIn('EDITOR');
+  await page.getByRole('button', { name: 'News', exact: true }).click();
   await page.getByRole('button', { name: new RegExp(title) }).click();
   await page.getByRole('button', { name: 'Verify and approve' }).click();
   await page.getByRole('button', { name: 'Publish now' }).click();
-  await page.getByRole('button', { name: new RegExp(`${title}.*published`, 'i') }).waitFor();
+  await page.getByRole('row', { name: new RegExp(`${title}.*Published`) }).waitFor();
 
   const feed = await fetch(publishedFeedUrl(process.env.TEST_SUPABASE_URL, 'en', { district: 'kurnool', category: 'local' }),
     { headers: { apikey: process.env.TEST_SUPABASE_PUBLISHABLE_KEY } });

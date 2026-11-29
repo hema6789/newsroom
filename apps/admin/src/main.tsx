@@ -12,6 +12,13 @@ import { ReaderReports } from './ReaderReports';
 import { NotificationManager } from './NotificationManager';
 import { AdvertisementManager } from './AdvertisementManager';
 import { StaffManager, roleSchema } from './StaffManager';
+import {
+  Archive, Bot, CalendarClock, CheckCircle2, FilePlus2, Flag, LayoutDashboard, LogOut, Megaphone, Newspaper,
+  Bell, Radio, Tags, Users,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import fort from './assets/rayalaseema-fort.png';
+import mark from './assets/region-mark.png';
 import './styles.css';
 
 const parsed = z.object({
@@ -36,6 +43,14 @@ const articleSchema = z.object({
   status: statusSchema, is_demo: z.boolean(), scheduled_at: z.string().nullable(),
 });
 type Article = z.infer<typeof articleSchema>;
+type View = 'dashboard' | 'news' | 'create' | 'notifications' | 'reports' | 'categories' | 'staff' | 'ads' | 'assistant';
+const statusLabels = {
+  draft: 'Draft', review: 'Under review', approved: 'Approved', scheduled: 'Scheduled', published: 'Published',
+  rejected: 'Rejected', archived: 'Archived', retracted: 'Retracted',
+} as const;
+function StatusPill({ status }: { status: Article['status'] }) {
+  return <span className={`pill pill-${status}`}>{statusLabels[status]}</span>;
+}
 type Staff = z.infer<typeof staffSchema>;
 
 const supabase = parsed.success
@@ -56,17 +71,11 @@ function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  return <>
-    <header><div className="container flex flex-wrap items-center justify-between gap-4">
-      <div><p lang="te" className="brand">రాయలసీమ జాగృతి</p><strong>Jagruthi Newsroom</strong></div><p className="tagline">{brand.tagline}</p>
-      {token && <button className="secondary" onClick={() => void supabase?.auth.signOut()}>Sign out</button>}
-    </div></header>
-    <main className={token ? "newsroom-container" : "container"}>
-      {!supabase ? <p role="alert">Configure the newsroom environment to continue.</p>
-        : token === undefined ? <p role="status">Restoring session…</p>
-        : token ? <Newsroom token={token} /> : <SignIn />}
-    </main>
-  </>;
+  return <main>
+    {!supabase ? <p className="container" role="alert">Configure the newsroom environment to continue.</p>
+      : token === undefined ? <p className="container" role="status">Restoring session…</p>
+      : token ? <Newsroom token={token} /> : <SignIn />}
+  </main>;
 }
 
 function SignIn() {
@@ -90,13 +99,23 @@ function SignIn() {
     }
   }
 
-  return <form className="panel mx-auto max-w-md" onSubmit={signIn}>
-    <h1>Staff sign-in</h1>
-    <label>Email<input type="email" name="email" autoComplete="username" required /></label>
-    <label>Password<input type="password" name="password" autoComplete="current-password" required /></label>
-    {error && <p role="alert">{error}</p>}
-    <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-  </form>;
+  return <div className="login-page"><div className="login-card">
+    <div className="login-brand" style={{ backgroundImage: `linear-gradient(180deg, rgba(150,5,8,.95) 0%, rgba(150,5,8,.7) 38%, rgba(120,0,0,.05) 75%, rgba(80,0,0,.25) 100%), url(${fort})` }}>
+      <img src={mark} alt="" />
+      <p lang="te" className="login-telugu">రాయలసీమ <span>జాగృతి</span></p>
+      <p className="login-english">Rayalaseema Jagruthi</p>
+      <p className="login-tagline">{brand.tagline}</p>
+    </div>
+    <form className="login-form" onSubmit={signIn}>
+      <h1>Jagruthi Newsroom</h1>
+      <p className="login-sub">Staff Login</p>
+      <label>Email<input type="email" name="email" autoComplete="username" placeholder="you@example.com" required /></label>
+      <label>Password<input type="password" name="password" autoComplete="current-password" required /></label>
+      {error && <p role="alert">{error}</p>}
+      <button className="w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <p className="login-help">New to the newsroom, or forgot your password? Contact your administrator.</p>
+    </form>
+  </div></div>;
 }
 
 function Newsroom({ token }: { token: string }) {
@@ -111,6 +130,8 @@ function Newsroom({ token }: { token: string }) {
   const [history, setHistory] = useState<HistoryEvent[]>([]);
   const [editing, setEditing] = useState(false);
   const [filter, setFilter] = useState<'all' | Article['status']>('all');
+  const [languageFilter, setLanguageFilter] = useState<'all' | Article['language']>('all');
+  const [view, setView] = useState<View>('dashboard');
   const [selectedId, setSelectedId] = useState<string>();
   const [query, setQuery] = useState('');
   const [refresh, setRefresh] = useState(0);
@@ -237,11 +258,15 @@ function Newsroom({ token }: { token: string }) {
       if (result.error && coverPath) await client.storage.from('news-covers').remove([coverPath]);
       return result;
     });
-    if (saved) form.reset();
+    if (saved) {
+      form.reset();
+      setFilter('all');
+      setView('news');
+    }
   }
 
   const visible = articles.filter((article) => (
-    (filter === 'all' || article.status === filter) &&
+    (filter === 'all' || article.status === filter) && (languageFilter === 'all' || article.language === languageFilter) &&
       [article.title, article.summary].some((text) => text.toLowerCase().includes(query.trim().toLowerCase()))
   ));
   const selected = visible.find((article) => article.id === selectedId) ?? visible[0];
@@ -279,8 +304,10 @@ function Newsroom({ token }: { token: string }) {
     return () => { active = false; };
   }, [selected]);
 
-  if (!staff && loading) return <p role="status">Loading newsroom…</p>;
-  if (!staff) return <><p role="alert">{loadError}</p><button onClick={() => setRefresh((value) => value + 1)}>Retry</button></>;
+  if (!staff && loading) return <p className="container" role="status">Loading newsroom…</p>;
+  if (!staff) return <div className="container"><p role="alert">{loadError}</p>
+    <div className="flex gap-2"><button onClick={() => setRefresh((value) => value + 1)}>Retry</button>
+      <button className="secondary" onClick={() => void supabase?.auth.signOut()}>Sign out</button></div></div>;
   if (staff.role === 'advertiser') {
     return <div className="container"><AdvertisementManager client={requireClient()} admin={false} districts={districts} /></div>;
   }
@@ -357,45 +384,114 @@ function Newsroom({ token }: { token: string }) {
     await mutate(() => requireClient().rpc('request_article_changes', { p_id: selected.id, p_note: note.data }));
   }
 
+  const reviewCount = count('review');
+  type NavItem = { label: string; icon: LucideIcon; target: View; status?: typeof filters[number]; badge?: number; show: boolean };
+  const nav: NavItem[] = [
+    { label: 'Dashboard', icon: LayoutDashboard, target: 'dashboard', show: true },
+    { label: 'News', icon: Newspaper, target: 'news', status: 'all', show: true },
+    { label: 'Create News', icon: FilePlus2, target: 'create', show: canAuthor },
+    { label: 'Review Queue', icon: CheckCircle2, target: 'news', status: 'review', badge: reviewCount, show: true },
+    { label: 'Published', icon: Radio, target: 'news', status: 'published', show: true },
+    { label: 'Scheduled', icon: CalendarClock, target: 'news', status: 'scheduled', show: true },
+    { label: 'Archived', icon: Archive, target: 'news', status: 'archived', show: true },
+  ];
+  const manage: NavItem[] = [
+    { label: 'Notifications', icon: Bell, target: 'notifications', show: canEdit },
+    { label: 'Reader Reports', icon: Flag, target: 'reports', show: canEdit },
+    { label: 'Categories & Districts', icon: Tags, target: 'categories', show: canManageTaxonomy },
+    { label: 'Staff & Roles', icon: Users, target: 'staff', show: canManageTaxonomy },
+    { label: 'Advertisements', icon: Megaphone, target: 'ads', show: canManageTaxonomy },
+    { label: 'AI Assistant', icon: Bot, target: 'assistant', show: true },
+  ];
+  function go(item: NavItem) {
+    setView(item.target);
+    if (item.status) setFilter(item.status);
+    setActionError('');
+  }
+  const isActive = (item: NavItem) => view === item.target && (!item.status || filter === item.status);
+  const navButton = (item: NavItem) => item.show && <button key={item.label} aria-current={isActive(item) ? 'page' : undefined} onClick={() => go(item)}>
+    <item.icon size={17} aria-hidden /><span>{item.label}</span>
+    {!!item.badge && <span className="badge" aria-label={`${item.badge} waiting`}>{item.badge}</span>}
+  </button>;
+  const recent = articles.slice(0, 6);
+  const openArticle = (id: string) => { setQuery(''); setFilter('all'); setLanguageFilter('all'); setSelectedId(id); setView('news'); };
+
   return <div className="desk">
-    <nav className="sidebar" aria-label="News management">
-      <a href="#news-management">News management</a>
-      <a href="#news-assistant">AI news assistant</a>
-      {canEdit && <><a href="#news-notifications">Notifications</a><a href="#reader-reports">Reader reports</a></>}
-      {canManageTaxonomy && <><a href="#taxonomy">Categories and districts</a><a href="#staff">Staff and roles</a><a href="#advertisements">Advertisements</a></>}
-      {canAuthor && <a href="#new-draft">Create news</a>}
-      {filters.map((status) => <button key={status} aria-pressed={filter === status} onClick={() => setFilter(status)}>{labels[status]}</button>)}
+    <nav className="sidebar" aria-label="Newsroom">
+      <div className="sidebar-brand"><img src={mark} alt="" /><div>
+        <p lang="te">రాయలసీమ <span>జాగృతి</span></p><small>Jagruthi Newsroom</small>
+      </div></div>
+      <div className="sidebar-items">{nav.map(navButton)}</div>
+      {manage.some(({ show }) => show) && <><p className="sidebar-heading">Manage</p>
+        <div className="sidebar-items">{manage.map(navButton)}</div></>}
+      <div className="sidebar-foot">
+        <p className="capitalize">{staff.role.replace('_', ' ')}</p>
+        <button onClick={() => void supabase?.auth.signOut()}><LogOut size={17} aria-hidden /><span>Sign out</span></button>
+      </div>
     </nav>
     <div className="desk-main">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1>Editorial dashboard</h1><p className="capitalize">{staff.role.replace('_', ' ')}</p></div>
-        <div className="flex flex-wrap gap-2">
-          {canEdit && <button disabled={busy || loading} onClick={() => void mutate(() => requireClient().rpc('load_demo_content'))}>Load demo stories</button>}
-          {canAuthor && <a className="create-link" href="#new-draft">+ Create news</a>}
-        </div>
-      </div>
-      <dl className="stats grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6" aria-label="Recent activity">
-        {filters.slice(0, 6).map((status) => <div key={status}>
-          <dt>{status === 'all' ? 'Total stories' : labels[status] + ' translations'}</dt><dd>{count(status)}</dd>
-        </div>)}
-      </dl>
       {actionError && <p role="alert">{actionError}</p>}
       {loadError && <p role="alert">{loadError}</p>}
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <section className="panel" id="news-management" aria-busy={loading}>
-          <h2>News management</h2>
-          <label>Search recent articles<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-          <div className="filter-row">{filters.map((status) =>
-            <button key={status} aria-pressed={filter === status} onClick={() => setFilter(status)}>{labels[status]}</button>
-          )}</div>
-          {loading && <p role="status">Refreshing articles…</p>}
-          {!loading && visible.length === 0 && <p>No articles match these filters.</p>}
-          {visible.map((article) => <button className="article-row" key={article.id}
-            aria-pressed={selected?.id === article.id} onClick={() => setSelectedId(article.id)}>
-            <span lang={article.language}>{article.title}</span>
-            <span className="meta">{languageNames[article.language]} · {article.status}{article.is_demo ? ' · Demonstration content' : ''}</span>
-          </button>)}
-        </section>
+
+      {view === 'dashboard' && <>
+        <div className="page-head"><div><h1>Welcome back</h1><p className="meta">Here’s what’s happening at Jagruthi Newsroom</p></div>
+          <div className="flex flex-wrap gap-2">
+            {canEdit && <button className="ghost" disabled={busy || loading} onClick={() => void mutate(() => requireClient().rpc('load_demo_content'))}>Load demo stories</button>}
+            {canAuthor && <button onClick={() => setView('create')}>+ Create News</button>}
+          </div></div>
+        <div className="stats grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {([['all', 'Total Articles', Newspaper], ['draft', 'Drafts', FilePlus2], ['review', 'Under Review', CheckCircle2], ['published', 'Published', Radio]] as const)
+            .map(([status, label, Icon]) => <button key={status} className={`stat stat-${status}`} onClick={() => { setFilter(status); setView('news'); }}>
+              <Icon size={26} aria-hidden /><span><strong>{count(status)}</strong>{label}</span>
+            </button>)}
+        </div>
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <section className="panel"><h2>Recent Activity</h2>
+            {recent.length === 0 && <p>No articles yet.</p>}
+            <ul className="activity">{recent.map((article) => <li key={article.id}>
+              <button onClick={() => openArticle(article.id)}><span lang={article.language}>{article.title}</span>
+                <span className="meta">{languageNames[article.language]}{article.is_demo ? ' · Demonstration' : ''}</span></button>
+              <StatusPill status={article.status} />
+            </li>)}</ul>
+          </section>
+          <section className="panel"><h2>Workflow</h2>
+            <ol className="flow">{(['draft', 'review', 'approved', 'published'] as const).map((status) => <li key={status}>
+              <button onClick={() => { setFilter(status); setView('news'); }}><StatusPill status={status} /><strong>{count(status)}</strong></button>
+            </li>)}</ol>
+            <p className="meta">Reporters create drafts, editors verify and approve, then publish to the mobile app.</p>
+          </section>
+        </div>
+      </>}
+
+      {view === 'news' && <>
+        <div className="page-head"><div><h1>{filter === 'all' ? 'News Articles' : filter === 'review' ? 'Review Queue' : labels[filter]}</h1>
+          <p className="meta">{visible.length} shown</p></div>
+          {canAuthor && <button onClick={() => setView('create')}>+ Create News</button>}</div>
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <section className="panel" id="news-management" aria-busy={loading}>
+            <div className="toolbar">
+              <input type="search" aria-label="Search articles" placeholder="Search by title or summary" value={query} onChange={(event) => setQuery(event.target.value)} />
+              <select aria-label="Language" value={languageFilter} onChange={(event) => setLanguageFilter(event.target.value as typeof languageFilter)}>
+                <option value="all">All languages</option>
+                {Object.entries(languageNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+              </select>
+              <select aria-label="Status" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
+                {filters.map((status) => <option key={status} value={status}>{labels[status]} ({count(status)})</option>)}
+              </select>
+            </div>
+            {loading && <p role="status">Refreshing articles…</p>}
+            {!loading && visible.length === 0 && <p>No articles match these filters.</p>}
+            {visible.length > 0 && <table className="news-table">
+              <thead><tr><th>Title</th><th>Language</th><th>Status</th></tr></thead>
+              <tbody>{visible.map((article) => <tr key={article.id} aria-selected={selected?.id === article.id}
+                onClick={() => setSelectedId(article.id)}>
+                <td><button className="row-link" onClick={() => setSelectedId(article.id)} lang={article.language}>{article.title}</button>
+                  {article.is_demo && <span className="meta"> · Demo</span>}</td>
+                <td>{languageNames[article.language]}</td>
+                <td><StatusPill status={article.status} /></td>
+              </tr>)}</tbody>
+            </table>}
+          </section>
         <div className="grid gap-5">
           <section className="panel">
             <h2>Article preview</h2>
@@ -481,8 +577,12 @@ function Newsroom({ token }: { token: string }) {
             </li>)}</ol>
           </section>}
         </div>
-      </div>
-      {canAuthor && <form className="panel mt-5" id="new-draft" onSubmit={create}>
+        </div>
+      </>}
+
+      {view === 'create' && <>
+        <div className="page-head"><div><h1>Create News</h1><p className="meta">Write the story in Telugu, English and Hindi. One language is enough to save a draft.</p></div></div>
+      <form className="panel" id="new-draft" onSubmit={create}>
         <h2>New draft</h2>
         <p>Add a headline and summary in at least one language.</p>
         <div className="grid gap-4 lg:grid-cols-3">
@@ -503,18 +603,16 @@ function Newsroom({ token }: { token: string }) {
         <label>Source URL<input name="sourceUrl" type="url" maxLength={2048} required /></label>
         <label className="inline-label"><input name="isDemo" type="checkbox" /> Demonstration content</label>
         <button disabled={busy || loading}>Save draft</button>
-      </form>}
-      {canManageTaxonomy && <TaxonomyManager categories={categories} districts={districts} disabled={loading || busy}
+      </form>
+      </>}
+
+      {view === 'notifications' && canEdit && <NotificationManager client={requireClient()} districts={districts} published={articles.filter(({ status }) => status === 'published')} />}
+      {view === 'reports' && canEdit && <ReaderReports client={requireClient()} openArticle={openArticle} />}
+      {view === 'categories' && canManageTaxonomy && <TaxonomyManager categories={categories} districts={districts} disabled={loading || busy}
         save={(collection, item) => mutate(() => requireClient().from(collection).upsert(item))} />}
-      {canManageTaxonomy && <StaffManager client={requireClient()} superAdmin={staff.role === 'super_admin'} currentUser={staff.id} />}
-      {canManageTaxonomy && <AdvertisementManager client={requireClient()} admin districts={districts} />}
-      {canEdit && <NotificationManager client={requireClient()} districts={districts} published={articles.filter(({ status }) => status === 'published')} />}
-      {canEdit && <ReaderReports client={requireClient()} openArticle={(id) => {
-        setQuery('');
-        setFilter('all');
-        setSelectedId(id);
-      }} />}
-      <NewsAssistant client={requireClient()} />
+      {view === 'staff' && canManageTaxonomy && <StaffManager client={requireClient()} superAdmin={staff.role === 'super_admin'} currentUser={staff.id} />}
+      {view === 'ads' && canManageTaxonomy && <AdvertisementManager client={requireClient()} admin districts={districts} />}
+      {view === 'assistant' && <NewsAssistant client={requireClient()} />}
     </div>
   </div>;
 }
