@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useReaderAccount } from '../../reader/account';
 import { IconButton, usePublishedStory } from '../../reader/presentation';
 import { isNewsVideo } from '../../reader/videoSource';
+import { useAppSettings, useRecordView } from '../../reader/settings';
 import { Empty } from '../../ui/Controls';
 import { labels } from '../../ui/labels';
 import { Icon, usePalette } from '../../ui/visual';
@@ -35,6 +36,8 @@ export default function VideoDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const article = usePublishedStory(id);
   const story = article.data;
+  const settings = useAppSettings();
+  useRecordView(story ? id : undefined);
   const account = useReaderAccount();
   const language = account.language ?? 'te';
   const words = labels[language];
@@ -56,10 +59,10 @@ export default function VideoDetail() {
           <View style={styles.actions}>
             <Text style={[styles.date, { color: p.muted }]}>{new Date(story.published_at).toLocaleDateString(language)}</Text>
             <IconButton name="bookmark" label={t(saved ? 'removeBookmark' : 'bookmark')} selected={saved} disabled={!account.ready} onPress={() => account.toggleBookmark(id)} />
-            <IconButton name="share-2" label={t('share')} onPress={() => {
+            {settings.allowSharing && <IconButton name="share-2" label={t('share')} onPress={() => {
               setShareFailed(false);
               void Share.share({ message: [story.is_demo && t('demo'), story.title, story.source_url].filter(Boolean).join('\n') }).catch(() => setShareFailed(true));
-            }} />
+            }} />}
           </View>
           {(shareFailed || account.storageError) && <Text style={{ color: p.red }} accessibilityLiveRegion="polite">{t(shareFailed ? 'error' : 'storageError')}</Text>}
           <Text style={[styles.summary, { color: p.text }]}>{story.summary}</Text>

@@ -15,6 +15,7 @@
    - iOS: an Apple Developer account is required. `eas build` creates the push key when asked.
    - Scheduled pushes: in Supabase, Integrations > Cron, run every minute an HTTP POST to `<project-url>/functions/v1/send-push` with header `x-cron-secret: <PUSH_CRON_SECRET>`. Without it, editors can press "Send due push notifications" in the newsroom.
    - Push does not work in Expo Go or simulators. Test with a development or preview build on a physical phone.
-7. Smoke-test sign-in, role enforcement, independent approval, publication and feed visibility in staging. Review store assets and the eventual privacy policy and terms before release.
+7. Newsroom tools: apply `20261129000400_newsroom_tools.sql` (review comments, media library, story view analytics, audit log, app settings). Then sign in as an administrator, open Settings, and fill in the contact email and the privacy and terms URLs; the app reads them without a rebuild.
+8. Smoke-test sign-in, role enforcement, independent approval, publication and feed visibility in staging. Review store assets and the eventual privacy policy and terms before release.
 
 Only publishable keys belong in web and mobile builds. Preview and production builds also require separately provisioned signing credentials.

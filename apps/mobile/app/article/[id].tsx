@@ -11,6 +11,7 @@ import { ArticleCover, IconButton, publicApi, usePublishedStory } from '../../re
 import { Icon, usePalette } from '../../ui/visual';
 import { isNewsVideo } from '../../reader/videoSource';
 import { labels as readerLabels } from '../../ui/labels';
+import { useAppSettings, useRecordView } from '../../reader/settings';
 
 const words = {
   te: { related: 'సంబంధిత వార్తలు', size: 'అక్షరాల పరిమాణం', publisher: 'రాయలసీమ జాగృతి', linkError: 'లింక్ తెరవలేకపోయాం.' },
@@ -28,6 +29,8 @@ export default function ArticleDetail() {
   const { fontSize, setFontSize, dataSaver } = useReaderAppearance();
   const article = usePublishedStory(id);
   const story = article.data;
+  const settings = useAppSettings();
+  useRecordView(story ? id : undefined);
   const [actionError, setActionError] = useState('');
   const saved = bookmarkIds.includes(id);
   const related = useQuery({
@@ -59,10 +62,10 @@ export default function ArticleDetail() {
       headerRight: () => story ? <View style={styles.actions}>
         <IconButton name="bookmark" label={t(saved ? 'removeBookmark' : 'bookmark')} selected={saved}
           disabled={!ready} onPress={() => toggleBookmark(id)} />
-        <IconButton name="share-2" label={t('share')} onPress={() => {
+        {settings.allowSharing && <IconButton name="share-2" label={t('share')} onPress={() => {
           const message = [story.is_demo ? t('demo') : '', story.title, story.source_url].filter(Boolean).join('\n');
           void Share.share({ message }).catch(() => setActionError(labels.linkError));
-        }} />
+        }} />}
       </View> : null,
     }} />
     {article.isPending ? <ActivityIndicator accessibilityLabel={t('loading')} color={colors.red} style={styles.state} />
@@ -95,14 +98,14 @@ export default function ArticleDetail() {
           </View>
           {(story.body || story.summary).split(/\n\s*\n/).filter(Boolean).map((paragraph, index) =>
             <Text key={index} selectable style={{ fontSize, lineHeight: Math.ceil(fontSize * 1.62), color: colors.text }}>{paragraph}</Text>)}
-          <Pressable accessibilityRole="link" style={[styles.ruleAction, { borderColor: colors.line }]}
+          {settings.showSource && <Pressable accessibilityRole="link" style={[styles.ruleAction, { borderColor: colors.line }]}
             onPress={() => void Linking.openURL(story.source_url).catch(() => setActionError(labels.linkError))}>
             <View style={styles.copy}>
               <Text style={[styles.meta, { color: colors.muted }]}>{t('source')}</Text>
               <Text numberOfLines={1} style={[styles.publisher, { color: colors.text }]}>{new URL(story.source_url).hostname}</Text>
             </View>
             <Icon name="external-link" size={18} color={colors.red} />
-          </Pressable>
+          </Pressable>}
           {story.corrections.length > 0 && <View style={styles.contentGroup}>
             <Text style={[styles.heading, { color: colors.text }]}>{t('corrections')}</Text>
             {story.corrections.map(({ corrected_at, reason }) => <Text key={corrected_at} style={{ color: colors.text }}>{reason}</Text>)}

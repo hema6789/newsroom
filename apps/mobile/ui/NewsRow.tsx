@@ -6,12 +6,14 @@ import { ArticleCover, IconButton } from '../reader/presentation';
 import { useReaderAccount } from '../reader/account';
 import { useReaderAppearance } from '../reader/appearance';
 import { usePalette } from './visual';
+import { useAppSettings } from '../reader/settings';
 
 export function NewsRow({ story, label, onOpen, compact = false }: { story: FeedItem; label?: string; onOpen?: () => void; compact?: boolean }) {
   const p = usePalette();
   const { t } = useTranslation();
   const { dataSaver } = useReaderAppearance();
   const account = useReaderAccount();
+  const { allowSharing } = useAppSettings();
   const saved = account.bookmarkIds.includes(story.id);
   return <View style={[s.row, { borderBottomColor: p.line }]}>
     <Pressable accessibilityRole="button" accessibilityLabel={story.title} onPress={onOpen ?? (() => router.push({
@@ -30,7 +32,7 @@ export function NewsRow({ story, label, onOpen, compact = false }: { story: Feed
     </Pressable>
     <View style={s.actions}>
       <IconButton name="bookmark" label={t(saved ? 'removeBookmark' : 'bookmark')} selected={saved} onPress={() => account.toggleBookmark(story.id)} />
-      <IconButton name="share-2" label={t('share')} onPress={() => void Share.share({ message: [story.is_demo && t('demo'), story.title, story.source_url].filter(Boolean).join('\n') }).catch(() => {})} />
+      {allowSharing && <IconButton name="share-2" label={t('share')} onPress={() => void Share.share({ message: [story.is_demo && t('demo'), story.title, story.source_url].filter(Boolean).join('\n') }).catch(() => {})} />}
     </View>
   </View>;
 }
@@ -41,6 +43,7 @@ export function HeroStory({ story, place, topic }: { story: FeedItem; place?: st
   const p = usePalette();
   const { t } = useTranslation();
   const account = useReaderAccount();
+  const { allowSharing } = useAppSettings();
   const saved = account.bookmarkIds.includes(story.id);
   const tag = story.category === 'breaking' || !topic ? breaking[story.language] : topic;
   return <View style={[s.hero, { borderColor: p.line, backgroundColor: p.bg }]}>
@@ -61,7 +64,7 @@ export function HeroStory({ story, place, topic }: { story: FeedItem; place?: st
     </Pressable>
     <View style={[s.actions, s.heroActions]}>
       <IconButton name="bookmark" label={t(saved ? 'removeBookmark' : 'bookmark')} selected={saved} onPress={() => account.toggleBookmark(story.id)} />
-      <IconButton name="share-2" label={t('share')} onPress={() => void Share.share({ message: [story.is_demo && t('demo'), story.title, story.source_url].filter(Boolean).join('\n') }).catch(() => {})} />
+      {allowSharing && <IconButton name="share-2" label={t('share')} onPress={() => void Share.share({ message: [story.is_demo && t('demo'), story.title, story.source_url].filter(Boolean).join('\n') }).catch(() => {})} />}
     </View>
   </View>;
 }

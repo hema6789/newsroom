@@ -10,6 +10,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReaderAccount } from '../reader/account';
 import { DistrictSelection } from '../reader/ReaderSetup';
 import { ArticleCover } from '../reader/presentation';
+import { useAppSettings } from '../reader/settings';
 import { Icon } from '../ui/visual';
 
 const labels = {
@@ -31,6 +32,7 @@ async function readFeed(language: Language, filters: Parameters<typeof published
 function StorySlide({ story, height, number, count, onNext, onPrevious }: {
   story: FeedItem; height: number; number: number; count: number; onNext?: () => void; onPrevious?: () => void;
 }) {
+  const { allowSharing } = useAppSettings();
   const { t } = useTranslation();
   const account = useReaderAccount();
   const insets = useSafeAreaInsets();
@@ -78,10 +80,10 @@ function StorySlide({ story, height, number, count, onNext, onPrevious }: {
           accessibilityState={{ selected: saved }} style={styles.action} onPress={() => account.toggleBookmark(story.id)}>
           <Icon name="bookmark" size={23} color={saved ? '#ffce3a' : '#fff'} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('share')} style={styles.action}
+        {allowSharing && <Pressable accessibilityRole="button" accessibilityLabel={t('share')} style={styles.action}
           onPress={() => { void Share.share({ message: [story.is_demo && t('demo'), story.title, story.source_url].filter(Boolean).join('\n') }).catch(() => setActionError(true)); }}>
           <Icon name="share-2" size={23} color="#fff" />
-        </Pressable>
+        </Pressable>}
       </View>
     </View>
     {(actionError || account.storageError) && <Text accessibilityRole="alert" style={styles.timestamp}>{t('storageError')}</Text>}

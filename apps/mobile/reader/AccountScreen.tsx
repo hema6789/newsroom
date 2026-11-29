@@ -11,6 +11,7 @@ import { Icon, usePalette } from '../ui/visual';
 import { useReaderAccount } from './account';
 import { useReaderAppearance } from './appearance';
 import { readerClient } from './client';
+import { useAppSettings } from './settings';
 import { BrandSplash, LanguageSelection, languages } from './ReaderSetup';
 
 const strings = {
@@ -49,6 +50,7 @@ export function AccountScreen({ language, districtLabel, onLanguage, onDistrict,
   const prefs = useReaderAppearance();
   const { user, ready, bookmarkIds } = useReaderAccount();
   const queries = useQueryClient();
+  const settings = useAppSettings();
   const c = { ...strings[language], ...recovery[language] };
   const [page, setPage] = useState<Page>();
   const [email, setEmail] = useState('');
@@ -122,9 +124,10 @@ export function AccountScreen({ language, districtLabel, onLanguage, onDistrict,
     queries.removeQueries({ type: 'inactive', predicate: (q) => ['news-pages', 'short-news', 'article-detail', 'cover-url', 'sponsors', 'reader-taxonomy', 'notifications', 'saved-reader-stories', 'related'].includes(String(q.queryKey[0])) });
     setFeedback(c.cleared);
   }
-  const contact = process.env.EXPO_PUBLIC_CONTACT_EMAIL;
-  const privacy = process.env.EXPO_PUBLIC_PRIVACY_URL;
-  const terms = process.env.EXPO_PUBLIC_TERMS_URL;
+  // Newsroom settings take precedence; build-time values are the fallback.
+  const contact = settings.contactEmail ?? process.env.EXPO_PUBLIC_CONTACT_EMAIL;
+  const privacy = settings.privacyUrl ?? process.env.EXPO_PUBLIC_PRIVACY_URL;
+  const terms = settings.termsUrl ?? process.env.EXPO_PUBLIC_TERMS_URL;
   const buttonText = page === 'register' ? c.create : page === 'name' ? c.save
     : page === 'reset' ? c.sendCode : page === 'resetCode' ? c.update : c.signIn;
   const emailValid = email.trim().includes('@');
