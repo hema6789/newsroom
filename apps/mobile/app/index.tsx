@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { brand, feedItemSchema, feedPageSize, languageNames, languageSchema, publishedFeedUrl, sponsoredSchema, taxonomySchema } from '@jagruthi/shared';
 import type { FeedItem, Language, Sponsored, Taxonomy } from '@jagruthi/shared';
+import fortArtwork from '../assets/rayalaseema-fort.png';
 
 export default function Home() {
   const { t, i18n } = useTranslation();
@@ -193,7 +194,27 @@ export default function Home() {
           </Pressable>)}
       </View>
     </View>
-    {!language ? <View style={styles.center}><Text style={[styles.title, { color: foreground }]}>{t('select')}</Text></View>
+    {!language ? <View style={styles.onboarding}>
+      <Image source={fortArtwork} style={styles.onboardingImage} resizeMode="cover" />
+      <View style={styles.onboardingShade} />
+      <View style={styles.onboardingCopy}>
+        <Text style={styles.onboardingMark}>రాయలసీమ <Text style={{ color: brand.gold }}>జాగృతి</Text></Text>
+        <Text style={styles.onboardingEnglish}>Rayalaseema Jagruthi</Text>
+        <Text style={styles.onboardingTagline}>{brand.tagline}</Text>
+        <Text style={styles.onboardingPrompt}>{t('select')}</Text>
+        <View style={styles.languageGrid}>
+          {(Object.keys(languageNames) as Language[]).map((code) =>
+            <Pressable key={code} style={styles.languageButton} accessibilityRole="button"
+              onPress={() => {
+                void i18n.changeLanguage(code);
+                setLanguage(code);
+                void AsyncStorage.setItem('reader-language', code).catch(() => setStorageError(true));
+              }}>
+              <Text style={styles.languageButtonText}>{languageNames[code]}</Text>
+            </Pressable>)}
+        </View>
+      </View>
+    </View>
       : <View style={{ flex: 1 }}>
         <View style={styles.section}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: foreground }]}>{t(savedView ? 'saved' : 'home')}</Text>
@@ -235,7 +256,7 @@ export default function Home() {
                 ? <View style={[styles.center, { height }]}><SponsoredContent item={item} foreground={foreground} /></View>
                 : <View style={{ height }}>
                 <ScrollView nestedScrollEnabled contentContainerStyle={styles.card}>
-                  {item.cover_path && <StoryCover path={item.cover_path} />}
+                  <StoryCover path={item.cover_path ?? ''} />
                   {item.is_demo && <Text style={[styles.demo, { color: foreground }]}>{t('demo')}</Text>}
                   <Text accessibilityRole="header" style={[styles.title, { color: foreground }]}>{item.title}</Text>
                   <Text style={[styles.summary, { color: foreground }]}>{item.summary}</Text>
@@ -243,17 +264,17 @@ export default function Home() {
                   <View style={styles.row}>
                     {item.has_body && <Pressable accessibilityRole="button"
                       onPress={() => router.push({ pathname: '/article/[id]', params: { id: item.id } })}>
-                      <Text style={[styles.link, { color: foreground }]}>{t('readArticle')}</Text>
+              <Text style={[styles.link, { color: foreground }]}>▣ {t('readArticle')}</Text>
                     </Pressable>}
                     <Pressable accessibilityRole="button" onPress={() => toggleBookmark(item)}>
-                      <Text style={[styles.link, { color: foreground }]}>{t(bookmarkIds.includes(item.id) ? 'removeBookmark' : 'bookmark')}</Text>
+                      <Text style={[styles.link, { color: foreground }]}>▱ {t(bookmarkIds.includes(item.id) ? 'removeBookmark' : 'bookmark')}</Text>
                     </Pressable>
                     <Pressable accessibilityRole="link" onPress={() => {
                       if (/^https?:\/\//i.test(item.source_url)) void Linking.openURL(item.source_url).catch(() => {});
-                    }}><Text style={[styles.link, { color: foreground }]}>{t('source')}</Text></Pressable>
+                    }}><Text style={[styles.link, { color: foreground }]}>↗ {t('source')}</Text></Pressable>
                     <Pressable accessibilityRole="button" onPress={() => {
                       void Share.share({ message: `${item.is_demo ? t('demo') + '\n' : ''}${item.title}\n${item.source_url}` }).catch(() => {});
-                    }}><Text style={[styles.link, { color: foreground }]}>{t('share')}</Text></Pressable>
+                    }}><Text style={[styles.link, { color: foreground }]}>↗ {t('share')}</Text></Pressable>
                   </View>
                 </ScrollView>
               </View>} />}
@@ -320,11 +341,22 @@ function StoryCover({ path }: { path: string }) {
     void load().catch(() => {});
     return () => controller.abort();
   }, [path]);
-  return uri ? <Image source={{ uri }} style={styles.cover} resizeMode="cover" accessible={false} /> : null;
+  return <Image source={uri ? { uri } : fortArtwork} style={styles.cover} resizeMode="cover" accessible={false} />;
 }
 
 const styles = StyleSheet.create({
-  sponsored: { borderWidth: 1, borderColor: '#b38947', borderRadius: 8, marginHorizontal: 18, padding: 8, gap: 4 },
+  sponsored: { borderWidth: 1, borderColor: '#b38947', borderRadius: 12, marginHorizontal: 18, padding: 10, gap: 4, backgroundColor: '#fff8e7' },
+  onboarding: { flex: 1, backgroundColor: brand.red },
+  onboardingImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  onboardingShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(87, 0, 15, 0.24)' },
+  onboardingCopy: { flex: 1, justifyContent: 'flex-end', padding: 26, paddingBottom: 46, gap: 8 },
+  onboardingMark: { color: brand.white, fontSize: 34, fontWeight: '800' },
+  onboardingEnglish: { color: brand.white, fontSize: 18, fontWeight: '600' },
+  onboardingTagline: { color: '#ffe5a2', fontSize: 15, marginBottom: 22 },
+  onboardingPrompt: { color: brand.white, fontSize: 21, fontWeight: '800', marginBottom: 5 },
+  languageGrid: { flexDirection: 'row', gap: 8 },
+  languageButton: { flex: 1, minHeight: 48, borderRadius: 12, backgroundColor: brand.gold, justifyContent: 'center', alignItems: 'center' },
+  languageButtonText: { color: brand.charcoal, fontWeight: '800', fontSize: 15 },
   search: { marginHorizontal: 18, marginBottom: 8, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, minHeight: 42 },
   storageNotice: { marginHorizontal: 18, marginBottom: 8 },
   tabBar: { borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-around' },
