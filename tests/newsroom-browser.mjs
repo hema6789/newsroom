@@ -45,9 +45,11 @@ try {
 
   await signIn('REPORTER');
   await page.getByRole('button', { name: 'Create News', exact: true }).click();
+  await page.getByRole('tab', { name: /^English/ }).click();
   const english = page.getByRole('group', { name: 'English', exact: true });
   await english.getByLabel('Headline').fill(title);
-  await english.getByLabel('Summary').fill('Fictional story for browser workflow verification.');
+  await english.getByLabel('Short summary').fill('Fictional story for browser workflow verification.');
+  await page.getByRole('button', { name: /Category & Location/ }).click();
   await page.getByLabel('District').selectOption('kurnool');
   await page.getByLabel('Category').selectOption('local');
   await page.getByLabel('Source URL').fill('https://example.com/');
@@ -69,6 +71,7 @@ try {
   await page.getByRole('button', { name: 'Verify and approve' }).click();
   await page.getByRole('button', { name: 'Publish now' }).click();
   await page.getByRole('row', { name: new RegExp(`${title}.*Published`) }).waitFor();
+  await page.getByRole('heading', { name: 'Article Published!' }).waitFor();
 
   const feed = await fetch(publishedFeedUrl(process.env.TEST_SUPABASE_URL, 'en', { district: 'kurnool', category: 'local' }),
     { headers: { apikey: process.env.TEST_SUPABASE_PUBLISHABLE_KEY } });

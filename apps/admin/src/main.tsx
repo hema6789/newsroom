@@ -12,9 +12,16 @@ import { ReaderReports } from './ReaderReports';
 import { NotificationManager } from './NotificationManager';
 import { AdvertisementManager } from './AdvertisementManager';
 import { StaffManager, roleSchema } from './StaffManager';
+import { MediaLibrary } from './MediaLibrary';
+import { Analytics } from './Analytics';
+import { AuditLog } from './AuditLog';
+import { AppSettings } from './AppSettings';
+import { CreateNews } from './CreateNews';
+import type { NewStory } from './CreateNews';
+import { CommentThread } from './CommentThread';
 import {
   Archive, Bot, CalendarClock, CheckCircle2, FilePlus2, Flag, LayoutDashboard, LogOut, Megaphone, Newspaper,
-  Bell, Radio, Tags, Users,
+  Bell, Radio, Tags, Users, Image, BarChart3, ScrollText, Settings,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import fort from './assets/rayalaseema-fort.png';
@@ -43,7 +50,8 @@ const articleSchema = z.object({
   status: statusSchema, is_demo: z.boolean(), scheduled_at: z.string().nullable(),
 });
 type Article = z.infer<typeof articleSchema>;
-type View = 'dashboard' | 'news' | 'create' | 'notifications' | 'reports' | 'categories' | 'staff' | 'ads' | 'assistant';
+type View = 'dashboard' | 'news' | 'create' | 'notifications' | 'reports' | 'categories' | 'staff' | 'ads' | 'assistant'
+  | 'media' | 'analytics' | 'audit' | 'settings';
 const statusLabels = {
   draft: 'Draft', review: 'Under review', approved: 'Approved', scheduled: 'Scheduled', published: 'Published',
   rejected: 'Rejected', archived: 'Archived', retracted: 'Retracted',
@@ -126,7 +134,9 @@ function Newsroom({ token }: { token: string }) {
   const [districts, setDistricts] = useState<Taxonomy[]>([]);
   const [categories, setCategories] = useState<Taxonomy[]>([]);
   const [cover, setCover] = useState<string>();
-  const [comments, setComments] = useState<{ id: number; body: string }[]>([]);
+  const [, setComments] = useState<{ id: number; body: string }[]>([]);
+  const [justPublished, setJustPublished] = useState<string>();
+  const [commentVersion, setCommentVersion] = useState(0);
   const [history, setHistory] = useState<HistoryEvent[]>([]);
   const [editing, setEditing] = useState(false);
   const [filter, setFilter] = useState<'all' | Article['status']>('all');
@@ -213,56 +223,25 @@ function Newsroom({ token }: { token: string }) {
     }
   }
 
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const fields = new FormData(form);
-    const input = articleInputSchema.safeParse({
-      sourceUrl: fields.get('sourceUrl'),
-      translations: Object.keys(languageNames).map((language) => ({
-        language,
-        title: String(fields.get(`${language}-title`) ?? '').trim(),
-        summary: String(fields.get(`${language}-summary`) ?? '').trim(),
-        body: String(fields.get(`${language}-body`) ?? '').trim(),
-      })).filter(({ title, summary, body }) => title || summary || body),
-      isDemo: fields.has('isDemo'),
-    });
+  async function createStory(story: NewStory) {
+    const input = articleInputSchema.safeParse({ sourceUrl: story.sourceUrl, translations: story.translations, isDemo: story.isDemo });
     if (!input.success) {
       setActionError('Enter a headline, summary, and valid HTTP or HTTPS source URL.');
-      return;
+      return false;
     }
-    const uploaded = fields.get('cover');
-    const extension = uploaded instanceof File
-      ? { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[uploaded.type]
-      : undefined;
-    if (uploaded instanceof File && uploaded.size && (!extension || uploaded.size > 5 * 1024 * 1024)) {
-      setActionError('Choose a JPEG, PNG, or WebP image no larger than 5 MB.');
-      return;
-    }
-    const saved = await mutate(async () => {
-      const client = requireClient();
-      let coverPath: string | null = null;
-      if (staff && uploaded instanceof File && uploaded.size > 0 && extension) {
-        coverPath = `${staff.id}/${crypto.randomUUID()}.${extension}`;
-        const { error } = await client.storage.from('news-covers').upload(coverPath, uploaded, { upsert: false });
-        if (error) throw new Error('Unable to upload the cover image.');
-      }
-      const result = await client.rpc('create_article', {
-        p_translations: input.data.translations,
-        p_source_url: input.data.sourceUrl,
-        p_is_demo: input.data.isDemo,
-        p_district: fields.get('district') || null,
-        p_category: fields.get('category') || null,
-        p_cover_path: coverPath,
-      });
-      if (result.error && coverPath) await client.storage.from('news-covers').remove([coverPath]);
-      return result;
-    });
+    const saved = await mutate(() => requireClient().rpc('create_article', {
+      p_translations: input.data.translations,
+      p_source_url: input.data.sourceUrl,
+      p_is_demo: input.data.isDemo,
+      p_district: story.district,
+      p_category: story.category,
+      p_cover_path: story.coverPath,
+    }));
     if (saved) {
-      form.reset();
       setFilter('all');
       setView('news');
     }
+    return saved;
   }
 
   const visible = articles.filter((article) => (
@@ -381,7 +360,9 @@ function Newsroom({ token }: { token: string }) {
       setActionError('Enter a reviewer note before returning the draft.');
       return;
     }
-    await mutate(() => requireClient().rpc('request_article_changes', { p_id: selected.id, p_note: note.data }));
+    if (await mutate(() => requireClient().rpc('request_article_changes', { p_id: selected.id, p_note: note.data }))) {
+      setCommentVersion((value) => value + 1);
+    }
   }
 
   const reviewCount = count('review');
@@ -401,7 +382,11 @@ function Newsroom({ token }: { token: string }) {
     { label: 'Categories & Districts', icon: Tags, target: 'categories', show: canManageTaxonomy },
     { label: 'Staff & Roles', icon: Users, target: 'staff', show: canManageTaxonomy },
     { label: 'Advertisements', icon: Megaphone, target: 'ads', show: canManageTaxonomy },
+    { label: 'Media Library', icon: Image, target: 'media', show: canAuthor },
+    { label: 'Analytics', icon: BarChart3, target: 'analytics', show: canEdit },
     { label: 'AI Assistant', icon: Bot, target: 'assistant', show: true },
+    { label: 'Audit Logs', icon: ScrollText, target: 'audit', show: canManageTaxonomy },
+    { label: 'Settings', icon: Settings, target: 'settings', show: canManageTaxonomy },
   ];
   function go(item: NavItem) {
     setView(item.target);
@@ -464,6 +449,15 @@ function Newsroom({ token }: { token: string }) {
       </>}
 
       {view === 'news' && <>
+        {justPublished && <div className="published-banner" role="status">
+          <CheckCircle2 size={40} aria-hidden />
+          <div><h2>Article Published!</h2><p><strong>{justPublished}</strong> is now live in the Rayalaseema Jagruthi app.</p></div>
+          <div className="flex flex-wrap gap-2">
+            {canEdit && <button onClick={() => { setJustPublished(undefined); setView('notifications'); }}>Send notification</button>}
+            {canAuthor && <button className="ghost" onClick={() => { setJustPublished(undefined); setView('create'); }}>Publish another</button>}
+            <button className="ghost" onClick={() => setJustPublished(undefined)}>Close</button>
+          </div>
+        </div>}
         <div className="page-head"><div><h1>{filter === 'all' ? 'News Articles' : filter === 'review' ? 'Review Queue' : labels[filter]}</h1>
           <p className="meta">{visible.length} shown</p></div>
           {canAuthor && <button onClick={() => setView('create')}>+ Create News</button>}</div>
@@ -523,7 +517,8 @@ function Newsroom({ token }: { token: string }) {
             {action && <button disabled={busy || loading || editing} onClick={() => {
               void mutate(() => assignedDraft && action === 'submit'
                 ? requireClient().rpc('submit_assigned_translation', { p_id: selected.id })
-                : requireClient().rpc('advance_article', { p_id: selected.id, p_action: action }));
+                : requireClient().rpc('advance_article', { p_id: selected.id, p_action: action }))
+                .then((ok) => { if (ok && action === 'publish') setJustPublished(selected.title); });
             }}>{{ submit: 'Submit for review', approve: 'Verify and approve', publish: 'Publish now' }[action]}</button>}
             {action === 'publish' && <form onSubmit={scheduleArticle} key={selected.id}>
               <label>Schedule publication (local time)<input type="datetime-local" name="publishAt" required /></label>
@@ -539,10 +534,8 @@ function Newsroom({ token }: { token: string }) {
               <label>Reviewer note<textarea name="note" required maxLength={1200} rows={3} /></label>
               <button disabled={busy || loading}>Request changes</button>
             </form>}
-            {comments.length > 0 && <div className="mt-4">
-              <h3>Reviewer notes</h3><ul>{comments.map(({ id, body }) => <li key={id}>{body}</li>)}</ul>
-            </div>}
           </section>}
+          {selected && <CommentThread client={requireClient()} translationId={selected.id} version={commentVersion} />}
           {selected?.status === 'draft' && canEdit && <section className="panel">
             <h2>Translation assignment</h2>
             <form key={`${selected.id}-${assignments[selected.id] ?? ''}`} onSubmit={(event) => {
@@ -580,31 +573,8 @@ function Newsroom({ token }: { token: string }) {
         </div>
       </>}
 
-      {view === 'create' && <>
-        <div className="page-head"><div><h1>Create News</h1><p className="meta">Write the story in Telugu, English and Hindi. One language is enough to save a draft.</p></div></div>
-      <form className="panel" id="new-draft" onSubmit={create}>
-        <h2>New draft</h2>
-        <p>Add a headline and summary in at least one language.</p>
-        <div className="grid gap-4 lg:grid-cols-3">
-          {Object.entries(languageNames).map(([code, name]) => <fieldset key={code}>
-            <legend lang={code}>{name}</legend>
-            <label>Headline<input name={`${code}-title`} lang={code} maxLength={160} /></label>
-            <label>Summary<textarea name={`${code}-summary`} lang={code} maxLength={1200} rows={4} /></label>
-            <label>Full article<textarea name={`${code}-body`} lang={code} maxLength={30000} rows={5} /></label>
-          </fieldset>)}
-        </div>
-        <label>District<select name="district"><option value="">No district</option>
-          {districts.map(({ slug, en }) => <option key={slug} value={slug}>{en}</option>)}
-        </select></label>
-        <label>Category<select name="category"><option value="">No category</option>
-          {categories.map(({ slug, en }) => <option key={slug} value={slug}>{en}</option>)}
-        </select></label>
-        <label>Cover image<input name="cover" type="file" accept="image/jpeg,image/png,image/webp" /></label>
-        <label>Source URL<input name="sourceUrl" type="url" maxLength={2048} required /></label>
-        <label className="inline-label"><input name="isDemo" type="checkbox" /> Demonstration content</label>
-        <button disabled={busy || loading}>Save draft</button>
-      </form>
-      </>}
+      {view === 'create' && canAuthor && <CreateNews client={requireClient()} userId={staff.id} districts={districts}
+        categories={categories} busy={busy} onSave={createStory} />}
 
       {view === 'notifications' && canEdit && <NotificationManager client={requireClient()} districts={districts} published={articles.filter(({ status }) => status === 'published')} />}
       {view === 'reports' && canEdit && <ReaderReports client={requireClient()} openArticle={openArticle} />}
@@ -613,6 +583,10 @@ function Newsroom({ token }: { token: string }) {
       {view === 'staff' && canManageTaxonomy && <StaffManager client={requireClient()} superAdmin={staff.role === 'super_admin'} currentUser={staff.id} />}
       {view === 'ads' && canManageTaxonomy && <AdvertisementManager client={requireClient()} admin districts={districts} />}
       {view === 'assistant' && <NewsAssistant client={requireClient()} />}
+      {view === 'media' && canAuthor && <MediaLibrary client={requireClient()} userId={staff.id} canUpload={canAuthor} />}
+      {view === 'analytics' && canEdit && <Analytics client={requireClient()} categories={categories} />}
+      {view === 'audit' && canManageTaxonomy && <AuditLog client={requireClient()} />}
+      {view === 'settings' && canManageTaxonomy && <AppSettings client={requireClient()} />}
     </div>
   </div>;
 }
