@@ -25,6 +25,7 @@ export default function Home() {
   const [search, setSearch] = useState('');
   const [queryText, setQueryText] = useState('');
   const [district, setDistrict] = useState<string>();
+  const [locationSkipped, setLocationSkipped] = useState(false);
   const [category, setCategory] = useState<string>();
   const [height, setHeight] = useState(0);
   const dark = useColorScheme() === 'dark';
@@ -158,6 +159,7 @@ export default function Home() {
 
   function selectDistrict(value?: string) {
     setDistrict(value);
+    setLocationSkipped(!value);
     void AsyncStorage.setItem('reader-district', value ?? '').catch(() => setStorageError(true));
   }
 
@@ -218,6 +220,7 @@ export default function Home() {
         </View>
       </View>
     </View>
+      : !district && !locationSkipped ? <LocationOnboarding options={taxonomy.data?.districts ?? []} language={language} onSelect={selectDistrict} onSkip={() => { setLocationSkipped(true); }} />
       : activeTab === 'profile' ? <View style={[styles.profile, { backgroundColor: background }]}>
         <Text style={[styles.profileMark, { color: foreground }]}>రాయలసీమ జాగృతి</Text>
         <Text style={[styles.profileTitle, { color: foreground }]}>{t('profile', 'My profile')}</Text>
@@ -327,6 +330,18 @@ function FilterRow({ label, all, options, language, selected, select, foreground
   </View>;
 }
 
+function LocationOnboarding({ options, language, onSelect, onSkip }: { options: Taxonomy[]; language: Language; onSelect: (value?: string) => void; onSkip: () => void }) {
+  return <View style={styles.locationOnboarding}>
+    <Text style={styles.locationKicker}>రాయలసీమ జాగృతి</Text>
+    <Text style={styles.locationTitle}>{language === 'te' ? 'మీ ప్రాంతాన్ని ఎంచుకోండి' : language === 'hi' ? 'अपना स्थान चुनें' : 'Choose your location'}</Text>
+    <Text style={styles.locationSubtitle}>{language === 'te' ? 'మీకు సంబంధించిన వార్తలను ముందుగా చూపిస్తాం' : language === 'hi' ? 'हम आपके क्षेत्र की खबरें पहले दिखाएंगे' : 'We will show local news first'}</Text>
+    <View style={styles.locationGrid}>{options.map((item) => <Pressable key={item.slug} style={styles.locationCard} onPress={() => onSelect(item.slug)}>
+      <Text style={styles.locationPin}>⌖</Text><Text style={styles.locationName}>{item[language]}</Text>
+    </Pressable>)}</View>
+    <Pressable style={styles.skipLocation} onPress={onSkip}><Text style={styles.skipLocationText}>{language === 'te' ? 'తర్వాత ఎంచుకుంటాను' : language === 'hi' ? 'बाद में चुनें' : 'Choose later'}</Text></Pressable>
+  </View>;
+}
+
 function SponsoredContent({ item, foreground, compact = false }: { item: Sponsored; foreground: string; compact?: boolean }) {
   const { t } = useTranslation();
   return <Pressable accessibilityRole="link" style={styles.sponsored}
@@ -368,6 +383,16 @@ const styles = StyleSheet.create({
   profileTitle: { fontSize: 22, fontWeight: '700' },
   profileButton: { backgroundColor: brand.red, borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 12 },
   profileButtonText: { color: brand.white, fontWeight: '800' },
+  locationOnboarding: { flex: 1, backgroundColor: '#fffaf4', padding: 24, paddingTop: 48 },
+  locationKicker: { color: brand.red, fontWeight: '900', fontSize: 16, letterSpacing: 0.4 },
+  locationTitle: { color: brand.charcoal, fontSize: 29, lineHeight: 38, fontWeight: '900', marginTop: 22 },
+  locationSubtitle: { color: '#666666', fontSize: 16, lineHeight: 24, marginTop: 8, marginBottom: 24 },
+  locationGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  locationCard: { width: '47%', minHeight: 84, borderRadius: 18, backgroundColor: brand.white, borderWidth: 1, borderColor: '#eadbd5', padding: 14, justifyContent: 'center', gap: 5, shadowColor: '#5a1c20', shadowOpacity: 0.08, shadowRadius: 8, elevation: 2 },
+  locationPin: { color: brand.red, fontSize: 22 },
+  locationName: { color: brand.charcoal, fontSize: 16, fontWeight: '800' },
+  skipLocation: { marginTop: 28, alignItems: 'center', padding: 14 },
+  skipLocationText: { color: brand.red, fontWeight: '800', textDecorationLine: 'underline' },
   onboarding: { flex: 1, backgroundColor: brand.red },
   onboardingImage: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   onboardingShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(87, 0, 15, 0.24)' },
