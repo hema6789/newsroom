@@ -15,7 +15,8 @@ import fortArtwork from '../assets/rayalaseema-fort.png';
 export default function Home() {
   const { t, i18n } = useTranslation();
   const [language, setLanguage] = useState<Language>();
-  const [savedView, setSavedView] = useState(false);
+  const [activeTab, setActiveTab] = useState<'home' | 'explore' | 'saved' | 'alerts' | 'profile'>('home');
+  const savedView = activeTab === 'saved';
   const [bookmarkIds, setBookmarkIds] = useState<string[]>([]);
   const [bookmarksWritable, setBookmarksWritable] = useState(false);
   const [bookmarksChanged, setBookmarksChanged] = useState(false);
@@ -215,7 +216,12 @@ export default function Home() {
         </View>
       </View>
     </View>
-      : <View style={{ flex: 1 }}>
+      : activeTab === 'profile' ? <View style={[styles.profile, { backgroundColor: background }]}>
+        <Text style={[styles.profileMark, { color: foreground }]}>రాయలసీమ జాగృతి</Text>
+        <Text style={[styles.profileTitle, { color: foreground }]}>{t('profile', 'My profile')}</Text>
+        <Text style={{ color: foreground }}>{t('guestProfile', 'You are browsing as a guest.')}</Text>
+        <Pressable style={styles.profileButton} onPress={() => setActiveTab('saved')}><Text style={styles.profileButtonText}>{t('saved')}</Text></Pressable>
+      </View> : <View style={{ flex: 1 }}>
         <View style={styles.section}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: foreground }]}>{t(savedView ? 'saved' : 'home')}</Text>
           {!savedView && <Pressable accessibilityRole="button" onPress={refreshFeed}>
@@ -280,11 +286,12 @@ export default function Home() {
               </View>} />}
         </View>
         <View style={[styles.tabBar, { borderTopColor: dark ? '#504447' : '#e8d1cc' }]}>
-          {[false, true].map((value) => <Pressable key={String(value)} accessibilityRole="tab"
-            accessibilityState={{ selected: value === savedView }} onPress={() => setSavedView(value)}>
-            <Text style={[styles.link, { color: value === savedView ? (dark ? brand.gold : brand.red) : foreground }]}>
-              {t(value ? 'saved' : 'home')}
-            </Text>
+          {([['home', 'home'], ['explore', 'explore'], ['saved', 'saved'], ['alerts', 'notifications'], ['profile', 'profile']] as const).map(([tab, label]) => <Pressable key={tab} accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === tab }} onPress={() => {
+              if (tab === 'alerts') router.push({ pathname: '/notifications', params: { language, district } });
+              else setActiveTab(tab);
+            }}>
+            <Text style={[styles.link, { color: activeTab === tab ? (dark ? brand.gold : brand.red) : foreground }]}>{t(label, label === 'explore' ? 'Explore' : label === 'profile' ? 'Profile' : label === 'notifications' ? 'Alerts' : label === 'saved' ? 'Saved' : 'Home')}</Text>
           </Pressable>)}
         </View>
       </View>}
@@ -346,6 +353,11 @@ function StoryCover({ path }: { path: string }) {
 
 const styles = StyleSheet.create({
   sponsored: { borderWidth: 1, borderColor: '#b38947', borderRadius: 12, marginHorizontal: 18, padding: 10, gap: 4, backgroundColor: '#fff8e7' },
+  profile: { flex: 1, padding: 26, gap: 12, justifyContent: 'center' },
+  profileMark: { fontSize: 28, fontWeight: '800' },
+  profileTitle: { fontSize: 22, fontWeight: '700' },
+  profileButton: { backgroundColor: brand.red, borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 12 },
+  profileButtonText: { color: brand.white, fontWeight: '800' },
   onboarding: { flex: 1, backgroundColor: brand.red },
   onboardingImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
   onboardingShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(87, 0, 15, 0.24)' },
