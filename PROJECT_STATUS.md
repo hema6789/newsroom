@@ -16,8 +16,8 @@ Development is proceeding against the complete product brief and the five suppli
 
 ## Still pending
 
-Mobile onboarding and navigation polish, public accounts and synchronized bookmarks, AI provider deployment, push token delivery, analytics dashboards, and production release preparation remain open. The local implementation includes the supporting database contracts and manual paths for these areas where credentials or physical-device verification are required.
+Mobile onboarding (language and district), five-tab navigation, shorts, videos, reader accounts and synchronized bookmarks are implemented. Push notification delivery, app icons, password reset and account deletion, visual polish against the mockups, crash reporting and analytics, AI provider deployment, newsroom analytics dashboards, and production release preparation remain open. The local implementation includes the supporting database contracts and manual paths for these areas where credentials or physical-device verification are required.
 
 ## Deployment
 
-Local integration is available. Hosted staging, signed native builds and store submissions are pending. No external accounts or paid services have been created.
+Local integration is available. A hosted Supabase project and an EAS project are linked. The app ID is `com.rayalaseemajagruthi.news` on both platforms, and the EAS configuration lives in `apps/mobile/eas.json`. Production hardening, signed release builds and store submissions are pending.

@@ -9,3 +9,4 @@ dist/
 supabase/.temp/
 supabase/.branches/
 !.env.test.example
+supabase/snippets/

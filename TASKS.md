@@ -13,11 +13,14 @@
 
 - [ ] Run the Supabase Auth-to-PostgREST workflow locally and confirm it in the web and native clients.
 - [ ] Add media upload and cover previews, managed district and category selectors, and corresponding mobile filters.
-- [ ] Add saved preferences, bookmarks, splash and location onboarding, accessible navigation and visual QA against the mockups.
+- [x] Add saved preferences, bookmarks, splash and location onboarding and tab navigation
+- [ ] Visual QA against the mockups on physical devices
 - [ ] Add revision history, audit logs, source and image attribution, draft editing, body, slug and correction/retraction workflow.
-- [ ] Add scheduled publication, role and assignment management, search pagination and optional reader accounts.
+- [x] Add scheduled publication, role and assignment management, search pagination and optional reader accounts
+- [ ] Password reset and in-app account deletion for reader accounts
 
 ## Remaining product modules
 
-- [ ] Notifications, analytics, advertising, feedback reports, settings and AI assistance
-- [ ] Store and privacy assets, browser/native integration tests, signed release builds and authorized deployment
+- [x] In-app notifications, advertising, feedback reports, settings and AI assistance (function not deployed)
+- [ ] Push notification delivery, analytics dashboards, crash reporting
+- [ ] App icon, store and privacy assets, browser/native integration tests, signed release builds and authorized deployment

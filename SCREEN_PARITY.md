@@ -2,19 +2,17 @@
 
 | Screen | Implementation | Visual verification | Functional verification | Remaining differences |
 |---|---|---|---|---|
-| Splash | Partial | Pending device review | Partial | Native splash configured; transition and logo composition need review |
-| Language selection | Partial | Pending | Pass locally | Needs mockup-aligned cards and continue/progress state |
-| Location selection | Missing | Pending | Missing | Add state/district/mandal onboarding |
-| Home feed | Partial | Pending | Pass locally | Needs compact hero, icon nav, highlights and full bottom-nav parity |
-| Short news swipe | Partial | Pending | Partial | Needs immersive overlay actions and progress |
-| Categories | Partial | Pending | Pass locally | Dedicated two-column grid needed |
-| Search | Partial | Pending | Pass locally | Dedicated result screen needed |
-| Article detail | Partial | Pending | Pass locally | Needs typography controls, related news and media treatment |
-| Bookmarks | Partial | Pending | Pass locally | Needs segmented article/video layout |
-| Notifications | Partial | Pending | Pass locally | Needs filters, unread state and notification routing polish |
-| My account | Partial | Pending | Partial | Needs profile/settings layout parity |
-| Settings | Partial | Pending | Partial | Needs persisted preference controls |
-| Report incorrect news | Partial | Pending | Pass locally | Needs mockup form styling |
-| Videos | Missing | Pending | Missing | Add only when valid video data is available |
-| Navigation drawer | Missing | Pending | Missing | Add branded drawer routes |
-
+| Splash | Partial | Pending device review | Partial | Native splash configured; app icon and adaptive icon still missing |
+| Language selection | Done | Pending | Pass locally | Device review |
+| Location selection | Done | Pending | Pass locally | District only; mandal level not implemented |
+| Home feed | Partial | Pending | Pass locally | Masthead, category shortcuts, highlights, ads and continuous feed built; visual polish pending |
+| Short news swipe | Partial | Pending | Partial | Overlay actions and progress need device review |
+| Categories / Explore | Partial | Pending | Pass locally | Search restored in Explore; dedicated result screen pending |
+| Article detail | Partial | Pending | Pass locally | Related news pending |
+| Bookmarks | Done | Pending | Pass locally | Article/video segments built |
+| Notifications | Partial | Pending | Pass locally | In-app inbox with filters and unread state; push delivery missing |
+| My account | Partial | Pending | Partial | Password reset and account deletion missing |
+| Settings | Partial | Pending | Partial | Dark mode, text size, data saver; privacy/terms URLs not yet set |
+| Report incorrect news | Done | Pending | Pass locally | Device review |
+| Videos | Partial | Pending | Partial | Lists stories whose source is an mp4/m3u8/webm URL; player built |
+| Navigation drawer | Partial | Pending | Partial | Drawer links to tabs and shorts |
