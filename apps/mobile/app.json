@@ -3,6 +3,13 @@
     "name": "Rayalaseema Jagruthi",
     "slug": "rayalaseema-jagruthi",
     "scheme": "rayalaseemajagruthi",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/rayalaseema-fort.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#8f071e"
+    },
     "plugins": [
       "expo-router",
       "expo-font"
