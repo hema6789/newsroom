@@ -10,7 +10,7 @@
 | Categories / Explore | Partial | Pending | Pass locally | Search restored in Explore; dedicated result screen pending |
 | Article detail | Partial | Pending | Pass locally | Related news pending |
 | Bookmarks | Done | Pending | Pass locally | Article/video segments built |
-| Notifications | Partial | Pending | Pass locally | In-app inbox with filters and unread state; push delivery missing |
+| Notifications | Partial | Pending | Pass locally | In-app inbox with filters and unread state; push delivery built, untested on a device |
 | My account | Partial | Pending | Partial | Profile photo and feedback row pending |
 | Settings | Partial | Pending | Partial | Dark mode, text size, data saver, delete account; privacy/terms links appear once their URLs are set |
 | Report incorrect news | Done | Pending | Pass locally | Device review |

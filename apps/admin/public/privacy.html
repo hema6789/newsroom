@@ -29,6 +29,9 @@
   <li><strong>Language and district preferences, and bookmarks</strong>, so they stay in sync across your devices.</li>
 </ul>
 
+<h2>Push notifications</h2>
+<p>If you allow notifications, your phone gives the app a push token: a random identifier that lets us send alerts to that device. We store the token with your chosen language and district so you receive news for your area. It is not linked to your account. Notifications are delivered through Expo's push service and, from there, Google's or Apple's notification service. If you turn notifications off in the app's settings, we delete the token. You can also turn notifications off in your phone's settings at any time.</p>
+
 <h2>Reports of incorrect news</h2>
 <p>When you report a story, we receive the story, the type of issue and the description you write. Reports are not linked to your account. Please do not include personal information in a report. Our editors use reports to review and correct stories, and we keep them as part of our editorial records.</p>
 
@@ -43,7 +46,7 @@
 </ul>
 
 <h2>Service providers</h2>
-<p>We use Supabase to host our database, authentication and file storage, and an email delivery provider to send account emails. They process information only on our behalf to provide these services.</p>
+<p>We use Supabase to host our database, authentication and file storage, an email delivery provider to send account emails, and Expo to deliver push notifications. They process information only on our behalf to provide these services.</p>
 
 <h2>How long we keep information</h2>
 <p>We keep account information until you delete your account. When you delete it, your account, synced bookmarks and preferences are removed from our active systems immediately. Copies may remain in encrypted backups for up to [BACKUP RETENTION, e.g. 30] days before they are overwritten.</p>

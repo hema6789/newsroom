@@ -4,6 +4,8 @@ import { Tabs } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandSplash, LanguageSelection, DistrictSelection } from '../../reader/ReaderSetup';
 import { useReaderAccount } from '../../reader/account';
+import { useReaderAppearance } from '../../reader/appearance';
+import { usePushNavigation, usePushRegistration } from '../../reader/push';
 import { useTaxonomy } from '../../ui/newsData';
 import { labels, tabs, tabIcons } from '../../ui/labels';
 import { Icon, usePalette } from '../../ui/visual';
@@ -16,6 +18,11 @@ export default function ReaderTabs() {
   useEffect(() => {
     AsyncStorage.getItem('reader-setup-complete').then(value => setFinished(value === '1')).catch(() => setFinished(false));
   }, []);
+  const prefs = useReaderAppearance();
+  const onboarded = account.ready && finished !== undefined && Boolean(account.language) && Boolean(account.district || finished);
+  // Ask for notification permission only after onboarding, and follow the Settings switch.
+  usePushRegistration(onboarded && prefs.ready && prefs.notifications, account.language, account.district);
+  usePushNavigation(onboarded);
   if (!account.ready || finished === undefined) return <BrandSplash />;
   if (!account.language || (!account.district && !finished)) {
     return <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>

@@ -14,7 +14,15 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#A60808",
+          "defaultChannel": "news"
+        }
+      ]
     ],
     "ios": {
       "bundleIdentifier": "com.rayalaseemajagruthi.news",

@@ -22,6 +22,7 @@
 ## Remaining product modules
 
 - [x] In-app notifications, advertising, feedback reports, settings and AI assistance (function not deployed)
-- [ ] Push notification delivery, analytics dashboards, crash reporting
+- [x] Push notification delivery (Expo push, newsroom-triggered and scheduled)
+- [ ] Analytics dashboards, crash reporting
 - [x] App icon, adaptive icon, and draft privacy policy and terms pages
 - [ ] Final legal review of privacy and terms, store assets, browser/native integration tests, signed release builds and authorized deployment
