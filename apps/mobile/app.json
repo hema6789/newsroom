@@ -12,6 +12,16 @@
     },
     "android": {
       "package": "com.rayalaseemajagruthi.news"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a1a0e153-3fbc-4733-ac66-384326b07bfd"
+      }
     }
   }
 }

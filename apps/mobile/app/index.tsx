@@ -173,13 +173,15 @@ export default function Home() {
   return <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
     <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
     <View style={styles.header}>
+      <View style={styles.headerTop}>
       <View>
         <Text accessibilityRole="header" style={styles.brand}>రాయలసీమ <Text style={{ color: brand.gold }}>జాగృతి</Text></Text>
         <Text style={styles.tagline}>{brand.tagline}</Text>
       </View>
       {language && <Pressable accessibilityRole="button" onPress={() => router.push({
         pathname: '/notifications', params: { language, district },
-      })}><Text style={styles.headerAction}>{t('notifications')}</Text></Pressable>}
+      })}><Text style={styles.headerAction}>♧ {t('notifications')}</Text></Pressable>}
+      </View>
       <View style={styles.row}>
         {(Object.keys(languageNames) as Language[]).map((code) =>
           <Pressable key={code} style={[styles.chip, language === code && styles.activeChip]}
@@ -261,9 +263,9 @@ export default function Home() {
               renderItem={({ item }) => 'placement' in item
                 ? <View style={[styles.center, { height }]}><SponsoredContent item={item} foreground={foreground} /></View>
                 : <View style={{ height }}>
-                <ScrollView nestedScrollEnabled contentContainerStyle={styles.card}>
+                  <ScrollView nestedScrollEnabled contentContainerStyle={styles.card}>
                   <StoryCover path={item.cover_path ?? ''} />
-                  {item.is_demo && <Text style={[styles.demo, { color: foreground }]}>{t('demo')}</Text>}
+                  <View style={styles.storyMeta}><Text style={styles.categoryBadge}>{item.category ?? t('home')}</Text>{item.is_demo && <Text style={[styles.demo, { color: foreground }]}>{t('demo')}</Text>}</View>
                   <Text accessibilityRole="header" style={[styles.title, { color: foreground }]}>{item.title}</Text>
                   <Text style={[styles.summary, { color: foreground }]}>{item.summary}</Text>
                   <Text style={{ color: foreground }}>{new Date(item.published_at).toLocaleString(language)}</Text>
@@ -359,8 +361,8 @@ const styles = StyleSheet.create({
   profileButton: { backgroundColor: brand.red, borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 12 },
   profileButtonText: { color: brand.white, fontWeight: '800' },
   onboarding: { flex: 1, backgroundColor: brand.red },
-  onboardingImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
-  onboardingShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(87, 0, 15, 0.24)' },
+  onboardingImage: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
+  onboardingShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(87, 0, 15, 0.24)' },
   onboardingCopy: { flex: 1, justifyContent: 'flex-end', padding: 26, paddingBottom: 46, gap: 8 },
   onboardingMark: { color: brand.white, fontSize: 34, fontWeight: '800' },
   onboardingEnglish: { color: brand.white, fontSize: 18, fontWeight: '600' },
@@ -374,8 +376,9 @@ const styles = StyleSheet.create({
   tabBar: { borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-around' },
   filters: { paddingHorizontal: 18, gap: 3, paddingBottom: 5 },
   filterOptions: { gap: 6, paddingVertical: 2 },
-  cover: { width: '100%', height: 180, borderRadius: 12 },
-  header: { backgroundColor: brand.red, padding: 16, gap: 12 },
+  cover: { width: '100%', height: 230, borderRadius: 16 },
+  header: { backgroundColor: brand.red, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 16, gap: 12 },
+  headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   brand: { color: brand.white, fontSize: 25, fontWeight: '700' },
   headerAction: { color: brand.white, textDecorationLine: 'underline', fontWeight: '600', paddingVertical: 6 },
   tagline: { color: brand.white, fontSize: 13 },
@@ -386,9 +389,11 @@ const styles = StyleSheet.create({
   section: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18 },
   sectionTitle: { fontSize: 17, fontWeight: '700' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 },
-  card: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28, gap: 15 },
-  title: { fontSize: 30, fontWeight: '800' },
-  summary: { fontSize: 19, lineHeight: 30 },
+  card: { flexGrow: 1, justifyContent: 'center', margin: 16, padding: 16, borderRadius: 20, backgroundColor: '#ffffff', gap: 14, shadowColor: '#4d1b25', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  storyMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  categoryBadge: { color: brand.white, backgroundColor: brand.red, borderRadius: 14, paddingHorizontal: 11, paddingVertical: 5, fontWeight: '800', overflow: 'hidden' },
+  title: { fontSize: 27, lineHeight: 35, fontWeight: '800' },
+  summary: { fontSize: 18, lineHeight: 28 },
   demo: { fontWeight: '700' },
   link: { textDecorationLine: 'underline', fontWeight: '700', paddingVertical: 14 },
 });
