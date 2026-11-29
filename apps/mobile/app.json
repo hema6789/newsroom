@@ -44,6 +44,11 @@
       "eas": {
         "projectId": "a1a0e153-3fbc-4733-ac66-384326b07bfd"
       }
+    },
+    "web": {
+      "favicon": "./assets/icon.png",
+      "output": "single",
+      "bundler": "metro"
     }
   }
 }

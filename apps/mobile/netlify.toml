@@ -1,0 +1,14 @@
+# Netlify site for the reader app on the web (separate from the newsroom site).
+# In Netlify: Base directory = (empty), Package directory = apps/mobile.
+# Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY under Site configuration > Environment variables.
+[build]
+  command = "npm run build:web --workspace @jagruthi/mobile"
+  publish = "apps/mobile/dist-web"
+
+[build.environment]
+  NODE_VERSION = "22.13.0"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
