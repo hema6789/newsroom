@@ -12,7 +12,7 @@ import { BrandMark, Icon, usePalette } from '../../ui/visual';
 import { CategoryPicker, DistrictModal, Empty, SectionTitle } from '../../ui/Controls';
 import { labels, tabs, tabIcons } from '../../ui/labels';
 import { useNews, useSponsors, useTaxonomy } from '../../ui/newsData';
-import { NewsRow } from '../../ui/NewsRow';
+import { HeroStory, NewsRow } from '../../ui/NewsRow';
 
 const priorities = ['breaking', 'local', 'politics', 'cinema', 'sports'];
 const tabPaths = { home: '/home', explore: '/explore', saved: '/saved', videos: '/videos', account: '/account' } as const;
@@ -111,7 +111,8 @@ export default function Home() {
         const ad = index % 6 === 5 ? inlineAds[Math.floor(index / 6)] : undefined;
         return <>
           {item.id === regionalStart && <SectionTitle title={words.regionNews} />}
-          <NewsRow story={item} label={[locality, topic].filter(Boolean).join(' · ')} />
+          {index === 0 && !dataSaver ? <HeroStory story={item} place={locality} topic={topic} />
+            : <NewsRow story={item} label={[locality, topic].filter(Boolean).join(' · ')} />}
           {index === 0 && teaserStories.length > 0 && <>
             <SectionTitle title={words.highlights} action={words.all} onAction={() => router.navigate({ pathname: '/explore', params: { mode: 'search' } })} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.teasers}>

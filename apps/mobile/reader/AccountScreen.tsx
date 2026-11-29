@@ -138,7 +138,7 @@ export function AccountScreen({ language, districtLabel, onLanguage, onDistrict,
     : page === 'reset' || page === 'resetCode' ? c.reset : buttonText;
   function switchFor(label: string, value: boolean, onValueChange: (value: boolean) => void) {
     return <Switch accessibilityLabel={label} disabled={!prefs.ready} value={value}
-      onValueChange={onValueChange} trackColor={{ true: '#a60808', false: '#aaa' }} />;
+      onValueChange={onValueChange} thumbColor="#fff" trackColor={{ true: '#a60808', false: '#c9c4c1' }} />;
   }
 
   if (!ready) return <BrandSplash />;

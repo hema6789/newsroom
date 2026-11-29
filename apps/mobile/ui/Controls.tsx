@@ -40,7 +40,7 @@ export function CategoryPicker({ items, selected, select, grid = false }: {
     const active = selected === item.slug;
     return <Pressable key={item.slug} accessibilityRole="button" accessibilityState={{ selected: active }}
       onPress={() => select(item.slug)} style={[grid ? s.tile : s.shortcut, {
-        backgroundColor: active ? '#a60808' : grid ? p.surface : p.bg, borderColor: p.line,
+        backgroundColor: active ? '#a60808' : p.bg, borderColor: p.line,
       }]}>
       <View style={[s.iconPill, { backgroundColor: active ? '#a60808' : color + '15' }]}>
         <Icon name={icon} size={19} color={active ? '#fff' : p.dark ? '#f0c78d' : color} />
@@ -55,7 +55,7 @@ const s = StyleSheet.create({
   sectionText: { flex: 1, fontSize: 17, fontWeight: '800' }, rule: { height: 18, width: 3, borderRadius: 2, backgroundColor: '#a60808' },
   select: { flexDirection: 'row', alignItems: 'center', minHeight: 44 }, empty: { alignItems: 'center', gap: 8, padding: 22 },
   strip: { paddingHorizontal: 9, paddingVertical: 4, gap: 3, alignItems: 'center' },
-  shortcut: { minHeight: 50, width: 60, justifyContent: 'center', alignItems: 'center', borderRadius: 10, gap: 2 },
+  shortcut: { minHeight: 50, minWidth: 58, paddingHorizontal: 7, justifyContent: 'center', alignItems: 'center', borderRadius: 10, gap: 2 },
   iconPill: { width: 34, height: 25, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   shortcutText: { fontSize: 11, fontWeight: '700', textAlign: 'center' },
   grid: { padding: 12, gap: 8, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
