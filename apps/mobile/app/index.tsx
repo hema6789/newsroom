@@ -251,7 +251,7 @@ export default function Home() {
         </>}
         {banner && <SponsoredContent item={banner} foreground={foreground} compact />}
         {!savedView && !queryText && currentStories.length > 0 && <View style={styles.homeSectionHeading}><View style={styles.headingRule} /><Text style={[styles.homeSectionTitle, { color: foreground }]}>{t('homeHighlights', 'ఈరోజు ముఖ్యాంశాలు')}</Text><Text style={[styles.headingLink, { color: dark ? brand.gold : brand.red }]}>{t('seeAll', 'అన్నీ చూడండి →')}</Text></View>}
-        <View style={{ flex: 1 }} onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
+        <View style={styles.feedViewport} onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
           {visibleQuery.isPending ? <View style={styles.center}>
             <ActivityIndicator color={dark ? '#ffdb78' : '#760f23'} />
             <Text accessibilityLiveRegion="polite" style={{ color: foreground }}>{t('loading')}</Text>
@@ -415,13 +415,13 @@ const styles = StyleSheet.create({
   shortcutIcon: { fontSize: 24 },
   shortcutText: { color: brand.charcoal, fontSize: 11, fontWeight: '700', textAlign: 'center' },
   cover: { width: '100%', height: 230, borderRadius: 16 },
-  header: { backgroundColor: brand.red, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 16, gap: 12 },
+  header: { backgroundColor: brand.red, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, gap: 8 },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  brand: { color: brand.white, fontSize: 25, fontWeight: '700' },
+  brand: { color: brand.white, fontSize: 21, fontWeight: '800' },
   headerAction: { color: brand.white, textDecorationLine: 'underline', fontWeight: '600', paddingVertical: 6 },
-  tagline: { color: brand.white, fontSize: 13 },
+  tagline: { color: '#ffe5a2', fontSize: 11 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' },
-  chip: { backgroundColor: '#fffaf4', borderRadius: 22, minHeight: 44, paddingHorizontal: 15, justifyContent: 'center' },
+  chip: { backgroundColor: '#fffaf4', borderRadius: 20, minHeight: 36, paddingHorizontal: 12, justifyContent: 'center' },
   activeChip: { backgroundColor: '#ffdb78' },
   chipText: { color: '#272326', fontWeight: '700' },
   section: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18 },
@@ -431,6 +431,7 @@ const styles = StyleSheet.create({
   homeSectionTitle: { flex: 1, fontSize: 20, fontWeight: '800' },
   headingLink: { fontSize: 12, fontWeight: '800' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 },
+  feedViewport: { flex: 1, minHeight: 0 },
   card: { flexGrow: 1, justifyContent: 'center', margin: 16, padding: 16, borderRadius: 20, backgroundColor: '#ffffff', gap: 14, shadowColor: '#4d1b25', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   storyMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   breakingRibbon: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: brand.red, borderRadius: 5, paddingHorizontal: 12, paddingVertical: 6, marginBottom: -4 },
