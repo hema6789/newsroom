@@ -7,7 +7,15 @@ import { z } from 'zod';
 
 const notificationList = z.object({
   id: z.uuid(), title: z.string(), active: z.boolean(), visible_from: z.string(),
+  push_requested: z.boolean(), push_sent_at: z.string().nullable(), push_recipients: z.number().nullable(),
 }).array();
+const pushResult = z.object({ sent: z.object({ id: z.uuid(), recipients: z.number() }).array() });
+
+function pushLabel({ push_requested, push_sent_at, push_recipients }: z.infer<typeof notificationList>[number]) {
+  if (!push_requested) return '';
+  if (!push_sent_at) return ' · Push pending';
+  return push_recipients === null ? ' · Push sending' : ` · Push sent to ${push_recipients} device${push_recipients === 1 ? '' : 's'}`;
+}
 type Published = { id: string; title: string; language: Language };
 
 export function NotificationManager({ client, districts, published }: {
@@ -21,7 +29,7 @@ export function NotificationManager({ client, districts, published }: {
 
   useEffect(() => {
     let active = true;
-    void client.from('news_notifications').select('id,title,active,visible_from')
+    void client.from('news_notifications').select('id,title,active,visible_from,push_requested,push_sent_at,push_recipients')
       .order('visible_from', { ascending: false }).limit(50).then(({ data, error }) => {
         if (!active) return;
         const parsed = notificationList.safeParse(data);
@@ -48,6 +56,24 @@ export function NotificationManager({ client, districts, published }: {
     }
   }
 
+  async function sendDuePushes(quiet = false) {
+    setBusy(true);
+    try {
+      const { data, error } = await client.functions.invoke('send-push', { body: {} });
+      const parsed = pushResult.safeParse(data);
+      if (error || !parsed.success) throw error ?? new Error('Unexpected response');
+      const devices = parsed.data.sent.reduce((total, item) => total + item.recipients, 0);
+      setStatus(parsed.data.sent.length
+        ? `Push sent for ${parsed.data.sent.length} notification${parsed.data.sent.length === 1 ? '' : 's'} to ${devices} device${devices === 1 ? '' : 's'}.`
+        : quiet ? 'In-app notification created. Its push will go out at the scheduled time.' : 'No push notifications are due.');
+    } catch {
+      setStatus('The notification was saved, but push delivery could not be started. Try “Send due push notifications”.');
+    } finally {
+      setBusy(false);
+      setVersion((value) => value + 1);
+    }
+  }
+
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -57,6 +83,7 @@ export function NotificationManager({ client, districts, published }: {
       setStatus('Choose a valid publication time.');
       return;
     }
+    const push = fields.get('push') === 'on';
     if (await mutate(() => client.rpc('create_news_notification', {
       p_translation_id: fields.get('story') || null,
       p_language: language,
@@ -64,7 +91,11 @@ export function NotificationManager({ client, districts, published }: {
       p_title: fields.get('title'),
       p_body: fields.get('body'),
       p_visible_from: time.toISOString(),
-    }), 'In-app notification created.')) form.reset();
+      p_push: push,
+    }), 'In-app notification created.')) {
+      form.reset();
+      if (push) await sendDuePushes(true);
+    }
   }
 
   return <section className="panel mt-5" id="news-notifications">
@@ -84,13 +115,16 @@ export function NotificationManager({ client, districts, published }: {
         {published.filter((story) => story.language === language).map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
       </select></label>
       <label>Visible from (optional, local time)<input name="visibleFrom" type="datetime-local" /></label>
-      <button disabled={busy}>Create in-app notification</button>
+      <label className="flex items-center gap-2"><input name="push" type="checkbox" className="w-auto" />
+        Also send as a push notification to readers' phones</label>
+      <button disabled={busy}>Create notification</button>
     </form>
+    <button className="mt-2" disabled={busy} onClick={() => void sendDuePushes()}>Send due push notifications</button>
     {status && <p role="status">{status}</p>}
-    {items.length > 0 && <ul className="grid gap-2 mt-4">{items.map(({ id, title, active, visible_from }) => <li key={id}>
-      <strong>{title}</strong><span className="meta"> · {new Date(visible_from).toLocaleString()}</span>
+    {items.length > 0 && <ul className="grid gap-2 mt-4">{items.map((item) => { const { id, title, active, visible_from } = item; return <li key={id}>
+      <strong>{title}</strong><span className="meta"> · {new Date(visible_from).toLocaleString()}{pushLabel(item)}</span>
       {active ? <button className="ml-2" disabled={busy} onClick={() => void mutate(() =>
         client.rpc('hide_news_notification', { p_id: id }), 'Notification hidden.')}>Hide</button> : <span> · Hidden</span>}
-    </li>)}</ul>}
+    </li>; })}</ul>}
   </section>;
 }

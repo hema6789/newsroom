@@ -17,3 +17,7 @@ content_path = "./supabase/templates/recovery.html"
 [functions.news-assist]
 # The function verifies an Auth user and editorial role before using a provider.
 verify_jwt = false
+
+[functions.send-push]
+# Accepts either an editor session or the PUSH_CRON_SECRET header, and checks both itself.
+verify_jwt = false
