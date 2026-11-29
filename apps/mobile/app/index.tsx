@@ -235,6 +235,9 @@ export default function Home() {
         </View>
         {storageError && <Text accessibilityLiveRegion="polite" style={[styles.storageNotice, { color: foreground }]}>{t('storageError')}</Text>}
         {!savedView && <>
+          {activeTab === 'explore' && <TextInput accessibilityLabel={t('search')} placeholder={language === 'te' ? 'వార్తలను వెతకండి' : t('search')} value={search} onChangeText={setSearch}
+            placeholderTextColor={dark ? '#deccd1' : '#675a5b'}
+            style={[styles.search, { color: foreground, borderColor: dark ? '#67535b' : '#c7b3b0' }]} maxLength={120} />}
           <View style={styles.locationBar}><Text style={[styles.locationLabel, { color: foreground }]}>⌖ {district ?? 'Rayalaseema'}</Text><Pressable onPress={() => setLocationSkipped(false)}><Text style={styles.changeLocation}>Change</Text></Pressable></View>
           {taxonomy.data?.categories?.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shortcutRow}>
             {taxonomy.data.categories.slice(0, 8).map((item, index) => <Pressable key={item.slug} style={[styles.shortcut, category === item.slug && styles.shortcutActive]} onPress={() => setCategory(category === item.slug ? undefined : item.slug)}>
@@ -403,8 +406,8 @@ const styles = StyleSheet.create({
   tabBar: { borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-around' },
   filters: { paddingHorizontal: 18, gap: 3, paddingBottom: 5 },
   filterOptions: { gap: 6, paddingVertical: 2 },
-  shortcutRow: { paddingHorizontal: 18, paddingTop: 4, paddingBottom: 10, gap: 10 },
-  shortcut: { width: 74, minHeight: 66, borderRadius: 16, backgroundColor: '#fff1ed', alignItems: 'center', justifyContent: 'center', gap: 3, borderWidth: 1, borderColor: '#f2d4ce' },
+  shortcutRow: { paddingHorizontal: 18, paddingTop: 4, paddingBottom: 10, gap: 10, alignItems: 'center', height: 84 },
+  shortcut: { width: 74, height: 70, borderRadius: 16, backgroundColor: '#fff1ed', alignItems: 'center', justifyContent: 'center', gap: 3, borderWidth: 1, borderColor: '#f2d4ce' },
   shortcutActive: { backgroundColor: '#ffdb78', borderColor: brand.red },
   shortcutIcon: { fontSize: 24 },
   shortcutText: { color: brand.charcoal, fontSize: 11, fontWeight: '700', textAlign: 'center' },
