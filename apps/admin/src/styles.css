@@ -2,7 +2,7 @@
 
 :root {
   --red: #A60808; --red-dark: #7d0405; --gold: #FFBF00; --charcoal: #20242B;
-  --line: #e8e2df; --muted: #6b6261; --bg: #f6f4f2;
+  --line: #e8e2df; --muted: #6b6261; --bg: #ffffff;
   font-family: system-ui, "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
   color: var(--charcoal);
   background: var(--bg);

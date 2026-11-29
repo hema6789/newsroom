@@ -6,7 +6,7 @@
     "scheme": "rayalaseemajagruthi",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/rayalaseema-fort.png",
       "resizeMode": "cover",

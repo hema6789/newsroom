@@ -8,7 +8,7 @@ type Appearance = {
   dataSaver: boolean;
   notifications: boolean;
 };
-const defaults: Appearance = { theme: 'system', fontSize: 18, dataSaver: false, notifications: true };
+const defaults: Appearance = { theme: 'light', fontSize: 18, dataSaver: false, notifications: true };
 const key = 'reader-appearance-v1';
 const Context = createContext<(Appearance & {
   dark: boolean; ready: boolean; saveError: boolean;
@@ -31,7 +31,7 @@ export function ReaderAppearanceProvider({ children }: { children: ReactNode }) 
       if (!active || !raw) return;
       const stored = JSON.parse(raw);
       current.current = {
-        theme: ['light', 'dark'].includes(stored?.theme) ? stored.theme : 'system',
+        theme: stored?.theme === 'dark' ? 'dark' : 'light',
         fontSize: [16, 18, 20].includes(stored?.fontSize) ? stored.fontSize : 18,
         notifications: stored?.notifications !== false, dataSaver: stored?.dataSaver === true,
       };
