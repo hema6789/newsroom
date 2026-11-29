@@ -180,8 +180,8 @@ export default function Home() {
         <Text accessibilityRole="header" style={styles.brand}>రాయలసీమ <Text style={{ color: brand.gold }}>జాగృతి</Text></Text>
         <Text style={styles.tagline}>{brand.tagline}</Text>
       </View>
-      {language && <Pressable accessibilityRole="button" onPress={() => setActiveTab('profile')} style={styles.settingsButton}>
-        <Text style={styles.settingsIcon}>⚙</Text>
+      {language && <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/notifications', params: { language, district } })} style={styles.bellButton}>
+        <Text style={styles.bellIcon}>♧</Text>
       </Pressable>}
       </View>
       <View style={styles.row}>
@@ -235,13 +235,7 @@ export default function Home() {
         </View>
         {storageError && <Text accessibilityLiveRegion="polite" style={[styles.storageNotice, { color: foreground }]}>{t('storageError')}</Text>}
         {!savedView && <>
-          <TextInput accessibilityLabel={t('search')} placeholder={language === 'te' ? 'వార్తలను వెతకండి' : t('search')} value={search} onChangeText={setSearch}
-            placeholderTextColor={dark ? '#deccd1' : '#675a5b'}
-            style={[styles.search, { color: foreground, borderColor: dark ? '#67535b' : '#c7b3b0' }]} maxLength={120} />
-          <FilterRow label={language === 'te' ? 'జిల్లాలు' : t('districts')} all={t('allDistricts')} options={taxonomy.data?.districts ?? []} language={language}
-            selected={district} select={selectDistrict} foreground={foreground} />
-          <FilterRow label={language === 'te' ? 'వర్గాలు' : t('categories')} all={t('allCategories')} options={taxonomy.data?.categories ?? []} language={language}
-            selected={category} select={setCategory} foreground={foreground} />
+          <View style={styles.locationBar}><Text style={[styles.locationLabel, { color: foreground }]}>⌖ {district ?? 'Rayalaseema'}</Text><Pressable onPress={() => setLocationSkipped(false)}><Text style={styles.changeLocation}>Change</Text></Pressable></View>
           {taxonomy.data?.categories?.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shortcutRow}>
             {taxonomy.data.categories.slice(0, 8).map((item, index) => <Pressable key={item.slug} style={[styles.shortcut, category === item.slug && styles.shortcutActive]} onPress={() => setCategory(category === item.slug ? undefined : item.slug)}>
               <Text style={styles.shortcutIcon}>{['🔥', '📍', '🏛️', '🎬', '⚽', '🌾', '🩺', '🛕'][index] ?? '•'}</Text>
@@ -419,8 +413,11 @@ const styles = StyleSheet.create({
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   brand: { color: brand.white, fontSize: 21, fontWeight: '800' },
   headerAction: { color: brand.white, textDecorationLine: 'underline', fontWeight: '600', paddingVertical: 6 },
-  settingsButton: { width: 42, height: 42, borderRadius: 22, backgroundColor: '#1769d1', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#0e4fa9' },
-  settingsIcon: { color: brand.white, fontSize: 24 },
+  bellButton: { width: 38, height: 38, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  bellIcon: { color: brand.white, fontSize: 28 },
+  locationBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 18, marginBottom: 8, paddingHorizontal: 14, minHeight: 42, borderRadius: 22, backgroundColor: '#f1eee9' },
+  locationLabel: { fontWeight: '800', fontSize: 14 },
+  changeLocation: { color: brand.red, fontWeight: '800', fontSize: 12 },
   tagline: { color: '#ffe5a2', fontSize: 11 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center' },
   chip: { backgroundColor: '#fffaf4', borderRadius: 20, minHeight: 36, paddingHorizontal: 12, justifyContent: 'center' },
@@ -443,5 +440,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 27, lineHeight: 35, fontWeight: '800' },
   summary: { fontSize: 18, lineHeight: 28 },
   demo: { fontWeight: '700' },
-  link: { textDecorationLine: 'underline', fontWeight: '700', paddingVertical: 14 },
+  link: { fontWeight: '700', paddingVertical: 10 },
 });
