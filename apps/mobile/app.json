@@ -2,8 +2,10 @@
   "expo": {
     "name": "Rayalaseema Jagruthi",
     "slug": "rayalaseema-jagruthi",
+    "version": "1.0.0",
     "scheme": "rayalaseemajagruthi",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/rayalaseema-fort.png",
@@ -15,10 +17,15 @@
       "expo-font"
     ],
     "ios": {
-      "bundleIdentifier": "com.rayalaseemajagruthi.news"
+      "bundleIdentifier": "com.rayalaseemajagruthi.news",
+      "supportsTablet": false
     },
     "android": {
-      "package": "com.rayalaseemajagruthi.news"
+      "package": "com.rayalaseemajagruthi.news",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#A60808"
+      }
     },
     "extra": {
       "router": {
