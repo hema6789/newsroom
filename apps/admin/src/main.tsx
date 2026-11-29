@@ -369,7 +369,10 @@ function Newsroom({ token }: { token: string }) {
     <div className="desk-main">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1>Editorial dashboard</h1><p className="capitalize">{staff.role.replace('_', ' ')}</p></div>
-        {canAuthor && <a className="create-link" href="#new-draft">+ Create news</a>}
+        <div className="flex flex-wrap gap-2">
+          {canEdit && <button disabled={busy || loading} onClick={() => void mutate(() => requireClient().rpc('load_demo_content'))}>Load demo stories</button>}
+          {canAuthor && <a className="create-link" href="#new-draft">+ Create news</a>}
+        </div>
       </div>
       <dl className="stats grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6" aria-label="Recent activity">
         {filters.slice(0, 6).map((status) => <div key={status}>
