@@ -17,10 +17,11 @@
 - [ ] Visual QA against the mockups on physical devices
 - [ ] Add revision history, audit logs, source and image attribution, draft editing, body, slug and correction/retraction workflow.
 - [x] Add scheduled publication, role and assignment management, search pagination and optional reader accounts
-- [ ] Password reset and in-app account deletion for reader accounts
+- [x] Password reset (emailed code) and in-app account deletion for reader accounts
 
 ## Remaining product modules
 
 - [x] In-app notifications, advertising, feedback reports, settings and AI assistance (function not deployed)
 - [ ] Push notification delivery, analytics dashboards, crash reporting
-- [ ] App icon, store and privacy assets, browser/native integration tests, signed release builds and authorized deployment
+- [x] App icon, adaptive icon, and draft privacy policy and terms pages
+- [ ] Final legal review of privacy and terms, store assets, browser/native integration tests, signed release builds and authorized deployment
