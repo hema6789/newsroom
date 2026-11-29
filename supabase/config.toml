@@ -8,6 +8,12 @@ site_url = "http://localhost:5173"
 [auth.email]
 enabled = true
 
+# The reader app resets passwords with the emailed code, so the template must include {{ .Token }}.
+# Paste the same template into the hosted project: Authentication > Emails > Reset Password.
+[auth.email.template.recovery]
+subject = "Your Rayalaseema Jagruthi password reset code"
+content_path = "./supabase/templates/recovery.html"
+
 [functions.news-assist]
 # The function verifies an Auth user and editorial role before using a provider.
 verify_jwt = false
