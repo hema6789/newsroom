@@ -13,4 +13,5 @@ export const categoryIcons: Record<string, [string, string]> = {
   international: ['globe', '#346eaf'], business: ['briefcase', '#8b5542'], technology: ['cpu', '#38768a'],
   education: ['book-open', '#aa6810'], jobs: ['archive', '#883c87'], agriculture: ['sun', '#4e7b24'],
   health: ['heart', '#b23948'], devotional: ['sunrise', '#8f5b0b'], lifestyle: ['coffee', '#777044'],
+  tourism: ['camera', '#1f7a8c'],
 };
