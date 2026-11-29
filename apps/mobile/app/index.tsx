@@ -247,6 +247,7 @@ export default function Home() {
           </ScrollView> : null}
         </>}
         {banner && <SponsoredContent item={banner} foreground={foreground} compact />}
+        {!savedView && !queryText && currentStories.length > 0 && <View style={styles.homeSectionHeading}><View style={styles.headingRule} /><Text style={[styles.homeSectionTitle, { color: foreground }]}>{t('homeHighlights', 'ఈరోజు ముఖ్యాంశాలు')}</Text><Text style={[styles.headingLink, { color: dark ? brand.gold : brand.red }]}>{t('seeAll', 'అన్నీ చూడండి →')}</Text></View>}
         <View style={{ flex: 1 }} onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
           {visibleQuery.isPending ? <View style={styles.center}>
             <ActivityIndicator color={dark ? '#ffdb78' : '#760f23'} />
@@ -266,10 +267,11 @@ export default function Home() {
               onEndReachedThreshold={0.8} onEndReached={() => {
                 if (!savedView && feed.hasNextPage && !feed.isFetching) void feed.fetchNextPage();
               }}
-              renderItem={({ item }) => 'placement' in item
+              renderItem={({ item, index }) => 'placement' in item
                 ? <View style={[styles.center, { height }]}><SponsoredContent item={item} foreground={foreground} /></View>
                 : <View style={{ height }}>
                   <ScrollView nestedScrollEnabled contentContainerStyle={styles.card}>
+                  {index === 0 && <View style={styles.breakingRibbon}><Text style={styles.breakingText}>BREAKING NEWS</Text><Text style={styles.breakingAccent}>///</Text></View>}
                   <StoryCover path={item.cover_path ?? ''} />
                   <View style={styles.storyMeta}><Text style={styles.categoryBadge}>{item.category ?? t('home')}</Text>{item.is_demo && <Text style={[styles.demo, { color: foreground }]}>{t('demo')}</Text>}</View>
                   <Text accessibilityRole="header" style={[styles.title, { color: foreground }]}>{item.title}</Text>
@@ -399,9 +401,16 @@ const styles = StyleSheet.create({
   chipText: { color: '#272326', fontWeight: '700' },
   section: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18 },
   sectionTitle: { fontSize: 17, fontWeight: '700' },
+  homeSectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingVertical: 12 },
+  headingRule: { width: 4, height: 25, borderRadius: 3, backgroundColor: brand.red },
+  homeSectionTitle: { flex: 1, fontSize: 20, fontWeight: '800' },
+  headingLink: { fontSize: 12, fontWeight: '800' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 },
   card: { flexGrow: 1, justifyContent: 'center', margin: 16, padding: 16, borderRadius: 20, backgroundColor: '#ffffff', gap: 14, shadowColor: '#4d1b25', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   storyMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  breakingRibbon: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: brand.red, borderRadius: 5, paddingHorizontal: 12, paddingVertical: 6, marginBottom: -4 },
+  breakingText: { color: brand.white, fontSize: 12, fontWeight: '900', fontStyle: 'italic' },
+  breakingAccent: { color: brand.gold, fontWeight: '900' },
   categoryBadge: { color: brand.white, backgroundColor: brand.red, borderRadius: 14, paddingHorizontal: 11, paddingVertical: 5, fontWeight: '800', overflow: 'hidden' },
   title: { fontSize: 27, lineHeight: 35, fontWeight: '800' },
   summary: { fontSize: 18, lineHeight: 28 },
