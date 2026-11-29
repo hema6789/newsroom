@@ -142,7 +142,7 @@ export function AccountScreen({ language, districtLabel, onLanguage, onDistrict,
   }
 
   if (!ready) return <BrandSplash />;
-  return <View style={[s.page, { backgroundColor: p.surface }]}>
+  return <View style={[s.page, { backgroundColor: p.bg }]}>
     <View style={[s.bar, { borderColor: p.line }]}><Text accessibilityRole="header" style={[s.barTitle, { color: p.text }]}>{c.account}</Text></View>
     <ScrollView contentContainerStyle={s.body}>
       <View style={s.identity}>
@@ -169,7 +169,7 @@ export function AccountScreen({ language, districtLabel, onLanguage, onDistrict,
         onDistrict();
       }
     }}>
-      <SafeAreaView style={[s.page, { backgroundColor: p.surface }]}>
+      <SafeAreaView style={[s.page, { backgroundColor: p.bg }]}>
         {page === 'language' ? <>
           <Pressable accessibilityLabel={c.back} accessibilityRole="button" onPress={goBack} style={s.smallButton}><Icon name="chevron-left" color={p.text} /></Pressable>
           <LanguageSelection initial={language} onContinue={(result) => { onLanguage(result); open('settings'); }} />

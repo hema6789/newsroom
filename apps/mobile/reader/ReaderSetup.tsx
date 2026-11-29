@@ -48,7 +48,7 @@ export function LanguageSelection({ onContinue, initial = 'te' }: {
   const [selected, setSelected] = useState<Language>(initial);
   const p = usePalette();
   const words = copy[selected];
-  return <View style={[s.page, { backgroundColor: p.surface }]}>
+  return <View style={[s.page, { backgroundColor: p.bg }]}>
     <ScrollView contentContainerStyle={s.languageBody}>
       <View style={s.wordmark}><BrandMark size={47} /><View>
         <Text style={[s.brandTelugu, { color: p.red }]}>రాయలసీమ జాగృతి</Text>
@@ -87,7 +87,7 @@ export function DistrictSelection({ language, options, selected, loading, failed
   const term = search.trim().toLocaleLowerCase();
   const shown = options.filter((item) => [item.slug, item.te, item.hi, item.en].some((name) => name.toLocaleLowerCase().includes(term)));
   const choices = [...(term ? [] : [{ slug: '', title: words.all }]), ...shown.map((item) => ({ slug: item.slug, title: item[language] }))];
-  return <View style={[s.page, { backgroundColor: p.surface }]}>
+  return <View style={[s.page, { backgroundColor: p.bg }]}>
     <View style={[s.bar, { borderColor: p.line }]}>
       {onBack && <Pressable accessibilityLabel={words.back} accessibilityRole="button" onPress={onBack} style={s.back}><Icon name="chevron-left" color={p.text} /></Pressable>}
       <Text accessibilityRole="header" style={[s.barTitle, { color: p.text }]}>{words.location}</Text>

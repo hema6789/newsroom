@@ -5,7 +5,7 @@ export const labels = {
   hi: { home: 'होम', explore: 'खोजें', saved: 'बुकमार्क', videos: 'वीडियो', account: 'मेरा खाता', shorts: 'संक्षिप्त समाचार', highlights: 'आज की सुर्खियाँ', regional: 'रायलसीमा', regionNews: 'रायलसीमा की खबरें', more: 'अन्य', articles: 'लेख', noVideos: 'इस चयन में अभी कोई प्रकाशित वीडियो नहीं है।', menu: 'मेन्यू', close: 'बंद करें', all: 'सभी', search: 'समाचार खोजें', recent: 'हाल की खोजें', browse: 'श्रेणियाँ', local: 'स्थानीय खबरें', play: 'वीडियो देखें', today: 'ताज़ा समाचार' },
 } satisfies Record<Language, Record<string, string>>;
 export const tabs = ['home', 'explore', 'saved', 'videos', 'account'] as const;
-export const tabIcons = { home: 'home', explore: 'compass', saved: 'bookmark', videos: 'play-square', account: 'user' };
+export const tabIcons = { home: 'home', explore: 'compass', saved: 'bookmark', videos: 'play-circle', account: 'user' };
 export const categoryIcons: Record<string, [string, string]> = {
   home: ['home', '#a60808'], breaking: ['zap', '#bd4400'], local: ['map-pin', '#127641'],
   politics: ['columns', '#874b25'], cinema: ['film', '#725295'], sports: ['award', '#285c9c'],

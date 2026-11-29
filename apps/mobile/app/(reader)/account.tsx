@@ -13,7 +13,7 @@ export default function AccountTab() {
   const [locationOpen, setLocationOpen] = useState(false);
   const taxonomy = useTaxonomy();
   const colors = usePalette();
-  return <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.surface }}>
+  return <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.bg }}>
     <AccountScreen language={language} districtLabel={taxonomy.data?.districts.find((d) => d.slug === account.district)?.[language]}
       onLanguage={account.setLanguage} onDistrict={() => setLocationOpen(true)}
       onSaved={() => router.navigate('/saved')}

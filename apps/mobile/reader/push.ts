@@ -69,7 +69,11 @@ export function usePushRegistration(enabled: boolean, language?: Language, distr
 }
 
 /** Opens the linked story (or the notification inbox) when the reader taps a push. */
-export function usePushNavigation(ready: boolean) {
+// Notification responses do not exist on web, so the hook is a no-op there.
+// Platform.OS never changes at runtime, so choosing the implementation once keeps hook order stable.
+export const usePushNavigation: (ready: boolean) => void = Platform.OS === 'web' ? () => {} : usePushNavigationNative;
+
+function usePushNavigationNative(ready: boolean) {
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
     if (!supported || !ready || !response) return;
