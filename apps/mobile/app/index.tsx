@@ -239,6 +239,12 @@ export default function Home() {
             selected={district} select={selectDistrict} foreground={foreground} />
           <FilterRow label={t('categories')} all={t('allCategories')} options={taxonomy.data?.categories ?? []} language={language}
             selected={category} select={setCategory} foreground={foreground} />
+          {taxonomy.data?.categories?.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shortcutRow}>
+            {taxonomy.data.categories.slice(0, 8).map((item, index) => <Pressable key={item.slug} style={[styles.shortcut, category === item.slug && styles.shortcutActive]} onPress={() => setCategory(category === item.slug ? undefined : item.slug)}>
+              <Text style={styles.shortcutIcon}>{['🔥', '📍', '🏛️', '🎬', '⚽', '🌾', '🩺', '🛕'][index] ?? '•'}</Text>
+              <Text style={styles.shortcutText}>{item[language]}</Text>
+            </Pressable>)}
+          </ScrollView> : null}
         </>}
         {banner && <SponsoredContent item={banner} foreground={foreground} compact />}
         <View style={{ flex: 1 }} onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
@@ -376,6 +382,11 @@ const styles = StyleSheet.create({
   tabBar: { borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-around' },
   filters: { paddingHorizontal: 18, gap: 3, paddingBottom: 5 },
   filterOptions: { gap: 6, paddingVertical: 2 },
+  shortcutRow: { paddingHorizontal: 18, paddingTop: 4, paddingBottom: 10, gap: 10 },
+  shortcut: { width: 74, minHeight: 66, borderRadius: 16, backgroundColor: '#fff1ed', alignItems: 'center', justifyContent: 'center', gap: 3, borderWidth: 1, borderColor: '#f2d4ce' },
+  shortcutActive: { backgroundColor: '#ffdb78', borderColor: brand.red },
+  shortcutIcon: { fontSize: 24 },
+  shortcutText: { color: brand.charcoal, fontSize: 11, fontWeight: '700', textAlign: 'center' },
   cover: { width: '100%', height: 230, borderRadius: 16 },
   header: { backgroundColor: brand.red, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 16, gap: 12 },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
