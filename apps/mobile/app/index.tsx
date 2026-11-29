@@ -262,7 +262,7 @@ export default function Home() {
             </Pressable>
           </View> : currentStories.length === 0 ? <View style={styles.center}><Text style={{ color: foreground }}>{t(savedView ? 'savedEmpty' : queryText ? 'noMatches' : 'empty')}</Text></View>
             : height > 0 && <FlatList key={savedView ? 'saved' : `${language}-${district}-${category}-${queryText}`}
-              pagingEnabled data={feedEntries} keyExtractor={(item) => "placement" in item ? `ad-${item.id}` : item.id}
+              pagingEnabled={false} data={feedEntries} keyExtractor={(item) => "placement" in item ? `ad-${item.id}` : item.id}
               onRefresh={savedView ? undefined : refreshFeed} refreshing={!savedView && feed.isRefetching}
               onEndReachedThreshold={0.8} onEndReached={() => {
                 if (!savedView && feed.hasNextPage && !feed.isFetching) void feed.fetchNextPage();
