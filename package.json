@@ -1,0 +1,26 @@
+{
+  "name": "rayalaseema-jagruthi",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.13 || ^24 || ^26"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "eslint apps packages",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspace @jagruthi/admin && npm run build --workspace @jagruthi/mobile",
+    "test:supabase": "node --env-file-if-exists=.env.test tests/supabase-workflow.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "eslint": "^9",
+    "playwright-core": "^1.65.1",
+    "typescript": "~5.9.2",
+    "typescript-eslint": "^8"
+  }
+}

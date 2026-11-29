@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Rayalaseema Jagruthi",
+    "slug": "rayalaseema-jagruthi",
+    "scheme": "rayalaseemajagruthi",
+    "plugins": [
+      "expo-router"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.rayalaseemajagruthi.news"
+    },
+    "android": {
+      "package": "com.rayalaseemajagruthi.news"
+    }
+  }
+}

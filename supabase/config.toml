@@ -1,0 +1,13 @@
+project_id = "rayalaseema-jagruthi"
+
+[auth]
+enabled = true
+enable_signup = false
+site_url = "http://localhost:5173"
+
+[auth.email]
+enabled = true
+
+[functions.news-assist]
+# The function verifies an Auth user and editorial role before using a provider.
+verify_jwt = false

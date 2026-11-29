@@ -1,0 +1,5 @@
+# Edge Functions
+
+`news-assist` offers editorial suggestions using either OpenAI Responses or Gemini Generate Content. It verifies the staff user's session and role, caps requests and returns draft text. It has no publication or editing permission.
+
+Configure `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` and the exact `NEWSROOM_ORIGIN` as Supabase Function secrets. Leave them unset to keep the manual newsroom available without a provider. Use `.env.example` for local setup. Deploy the function and the database migrations before enabling provider access for staff.
